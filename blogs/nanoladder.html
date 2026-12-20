@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research</title>
+<meta name="description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
+<link rel="icon" type="image/png" href="../images/sjtulogored.png">
+<link rel="canonical" href="https://zzp1012.github.io/blogs/nanoladder.html">
+<meta name="author" content="Zhanpeng Zhou, Yufei Gu">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Zhanpeng Zhou">
+<meta property="og:title" content="NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research">
+<meta property="og:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
+<meta property="og:url" content="https://zzp1012.github.io/blogs/nanoladder.html">
+<meta property="article:published_time" content="2026-12-20">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@zhanpeng_zhou">
+<meta name="twitter:title" content="NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research">
+<meta name="twitter:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. MuonC weight decay and Gated Attention case studies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #FFFFFF;
+  --paper-2: #F8F9FA;
+  --paper-3: #F1F3F4;
+  --ink: #202124;
+  --ink-2: #3C4043;
+  --ink-3: #5F6368;
+  --rule: #DADCE0;
+  --rule-2: #E8EAED;
+  --accent: #1A73E8;
+  --accent-hover: #1967D2;
+  --accent-soft: rgba(26, 115, 232, 0.08);
+  --link-line: rgba(26, 115, 232, 0.35);
+  --pill: #D3E3FD;
+  --pill-2: #C2D7FB;
+  --pill-ink: #041E49;
+  --tint: #E8F0FE;
+  --tint-ink: #0B57D0;
+  --muon: #365BBC;
+  --muonw: #C15814;
+  --muonc: #008171;
+  --gated: #D9531E;
+  --teal: #2A9D8F;
+  --holdout-bg: #F3F6FB;
+  --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --gutter: clamp(18px, 4vw, 48px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 68px; }
+html, body { margin: 0; padding: 0; overflow-x: clip; }
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.62;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--pill-2); color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+
+/* Page shell */
+.ar-page {
+  max-width: calc(820px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 96px;
+}
+
+/* Header */
+.ar-head { padding-top: 40px; }
+.ar-crumb {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ar-crumb b { color: var(--ink-2); }
+.ar-crumb a:hover { color: var(--accent); }
+.ar-eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--tint-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ar-head h1 {
+  font-weight: 700;
+  font-size: clamp(32px, 4.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+.ar-standfirst {
+  font-size: 19.5px;
+  line-height: 1.42;
+  color: var(--ink-2);
+  margin: 16px 0 0;
+  max-width: 720px;
+}
+.ar-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 24px;
+}
+.ar-authors {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ar-av-group { display: flex; }
+.ar-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  border: 2px solid #fff;
+}
+.ar-av + .ar-av { margin-left: -8px; }
+.ar-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ar-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--paper-3);
+  color: var(--ink-2);
+  transition: background .15s, color .15s;
+}
+.ar-link-pill:hover { background: var(--pill); color: var(--pill-ink); }
+.ar-link-pill svg { width: 14px; height: 14px; flex: none; }
+
+/* Sticky Contents Bar */
+.ar-toc {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  margin: 26px 0 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ar-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ar-toc ol::-webkit-scrollbar { display: none; }
+.ar-toc li { flex: none; margin: 0; }
+.ar-toc a {
+  display: block;
+  padding: 12px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+  white-space: nowrap;
+}
+.ar-toc a:hover { color: var(--ink); }
+.ar-toc a.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* Key Findings Strip */
+.ar-findings-wrap { margin: 28px 0 36px; }
+.ar-findings-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 10px;
+}
+.ar-findings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: f;
+  border-top: 1.5px solid var(--ink-2);
+}
+.ar-findings li {
+  counter-increment: f;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule-2);
+  margin: 0;
+}
+.ar-findings li::before {
+  content: counter(f);
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--tint-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+.ar-findings a {
+  font-weight: 600;
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  display: inline-block;
+}
+.ar-findings a:hover { color: var(--accent); }
+.ar-findings li > div > span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+
+/* Main Editorial Prose */
+.ar-main { padding-top: 4px; }
+.ar-main section { margin-top: 48px; }
+.ar-main section:first-child { margin-top: 12px; }
+.ar-main h2 {
+  font-weight: 700;
+  font-size: clamp(23px, 3vw, 28px);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  margin: 0 0 14px;
+  color: var(--ink);
+  padding-top: 6px;
+}
+.ar-main h3 {
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 28px 0 10px;
+  color: var(--ink);
+}
+.ar-main p {
+  margin: 0 0 15px;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.ar-main ul:not([class]), .ar-main ol:not([class]) {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  color: var(--ink-2);
+}
+.ar-main ul:not([class]) li, .ar-main ol:not([class]) li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+.ar-main p a, .ar-main li a:not(.ar-link-pill) {
+  color: var(--ink);
+  border-bottom: 1px solid var(--link-line);
+  padding: 0 1px;
+  transition: color .15s, border-color .15s;
+}
+.ar-main p a:hover, .ar-main li a:not(.ar-link-pill):hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--paper-3);
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+/* Callout / Insight box */
+.ar-callout {
+  margin: 20px 0 24px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--paper-2);
+  border-radius: 0 8px 8px 0;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+.ar-callout strong { color: var(--ink); }
+
+/* Code block with copy button */
+.code-wrap {
+  position: relative;
+  margin: 18px 0 24px;
+}
+.code-wrap pre {
+  margin: 0;
+  padding: 15px 18px;
+  background: #FAFBFD;
+  border: 1px solid var(--rule-2);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  overflow-x: auto;
+  color: var(--ink);
+}
+.code-wrap pre code { background: none; padding: 0; font-size: inherit; }
+.copy-btn {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.copy-btn:hover { background: var(--paper-3); color: var(--ink); }
+.copy-btn.done { background: var(--tint); color: var(--tint-ink); border-color: var(--pill); }
+
+/* Tables */
+.ar-table-wrap { overflow-x: auto; margin: 18px 0 26px; }
+.ar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.ar-table th, .ar-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule-2);
+  white-space: nowrap;
+}
+.ar-table th {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--ink-3);
+  font-size: 13px;
+}
+.ar-table td.num, .ar-table th.num { text-align: right; font-family: var(--font-mono); font-size: 13px; }
+.ar-table tr.hl td { background: #F5F9FF; font-weight: 600; }
+.ar-table tr.best td { background: #F0FAF8; }
+.tag-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* Interactive Figures (.poster) */
+figure.poster {
+  margin: 26px 0 34px;
+  position: relative;
+}
+.fig-card {
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  background: #FFFFFF;
+  padding: 18px 20px 16px;
+  box-shadow: 0 1px 3px rgba(32, 33, 36, 0.04);
+}
+.fig-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+.fig-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+  margin: 0;
+}
+.fig-sub {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 3px 0 0;
+}
+.fig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.seg {
+  display: inline-flex;
+  background: var(--paper-3);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--pill); color: var(--pill-ink); }
+.pill-toggle {
+  border: 1px solid var(--rule);
+  background: #fff;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all .15s;
+}
+.pill-toggle:hover { border-color: var(--accent); color: var(--ink); }
+.pill-toggle.on { background: var(--tint); border-color: var(--accent); color: var(--tint-ink); }
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.leg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity .15s, background .15s, border-color .15s;
+}
+.leg-btn:hover { background: var(--paper-2); }
+.leg-btn.dim { opacity: 0.32; }
+.leg-btn.active { background: var(--paper-2); border-color: var(--rule); }
+.fig-svg-wrap { position: relative; width: 100%; }
+.fig-svg-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+figure.poster figcaption {
+  font-size: 13.8px;
+  line-height: 1.52;
+  color: var(--ink-3);
+  margin-top: 10px;
+}
+figure.poster figcaption strong { color: var(--ink-2); }
+
+/* Floating Tooltip (click-to-lock) */
+.nt-tip {
+  position: absolute;
+  pointer-events: none;
+  background: #FFFFFF;
+  border: 1.5px solid #202124;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.48;
+  color: #202124;
+  max-width: 310px;
+  z-index: 25;
+  box-shadow: 0 8px 22px rgba(32, 33, 36, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity .14s ease, transform .14s ease, visibility 0s linear .14s;
+}
+.nt-tip.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .14s ease, transform .14s ease, visibility 0s;
+}
+.nt-tip.locked {
+  pointer-events: auto;
+  border-color: #FF631F;
+}
+.nt-tip b {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 3px;
+}
+.nt-tip .nt-sub {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+.nt-tip .nt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.nt-tip .nt-k { color: var(--ink-3); }
+
+/* Figure 1 rung inspector */
+.rung-inspector {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.ri-cell .ri-k {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+.ri-cell .ri-v {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.ri-cell .ri-s {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 1px;
+}
+.code-strip {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid var(--rule-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* Figure 2 interactive calculator */
+.calc-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+}
+.calc-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.slider-row { margin-bottom: 10px; }
+.slider-row:last-child { margin-bottom: 0; }
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.slider-head span.val { font-family: var(--font-mono); color: var(--ink); }
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.calc-out {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.calc-metric {
+  background: #fff;
+  border: 1px solid var(--rule-2);
+  border-radius: 7px;
+  padding: 9px 10px;
+  text-align: center;
+}
+.calc-metric .cm-k { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.calc-metric .cm-v { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.calc-metric .cm-s { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+
+/* References */
+.refs-list {
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.refs-list li { margin-bottom: 8px; }
+
+.ar-footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 720px) {
+  .rung-inspector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calc-grid { grid-template-columns: 1fr; }
+  .fig-card { padding: 14px 12px 12px; }
+}
+</style>
+</head>
+<body>
+<main class="ar-page">
+
+<!-- ==================== HEADER ==================== -->
+<header class="ar-head" id="top">
+  <div class="ar-crumb">
+    <b><a href="../">Zhanpeng Zhou</a></b>
+    <span>&rsaquo;</span>
+    <a href="../#blogs">Blogs</a>
+    <span>&rsaquo;</span>
+    <span>NanoLadder</span>
+  </div>
+  <div class="ar-eyebrow">
+    <span>December 20, 2026</span>
+    <span class="ar-badge">1.2B Holdout &middot; 11.9&times; Extrapolation</span>
+    <span class="ar-badge" style="background:#E6F4F1;color:#00695C;">MuonC &middot; Gated Attention</span>
+  </div>
+  <h1>NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research</h1>
+  <p class="ar-standfirst">One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9&times; larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.</p>
+  <div class="ar-meta-row">
+    <div class="ar-authors">
+      <span class="ar-av-group">
+        <span class="ar-av" style="background:#365BBC;">ZZ</span>
+        <span class="ar-av" style="background:#008171;">YG</span>
+      </span>
+      <span>Zhanpeng Zhou &amp; Yufei Gu</span>
+    </div>
+    <div class="ar-links">
+      <a class="ar-link-pill" href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Release (codex/ladder-release)
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== STICKY TOC ==================== -->
+<nav class="ar-toc" aria-label="Contents">
+  <ol>
+    <li><a href="#motivation" class="active">1. Motivation</a></li>
+    <li><a href="#setup">2. Setup</a></li>
+    <li><a href="#muonc">3. Case Study I: MuonC</a></li>
+    <li><a href="#gated">4. Case Study II: Gated Attention</a></li>
+    <li><a href="#acknowledgements">5. Acknowledgements</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== KEY FINDINGS ==================== -->
+<div class="ar-findings-wrap">
+  <div class="ar-findings-label">Key Findings</div>
+  <ol class="ar-findings">
+    <li>
+      <div>
+        <a href="#setup">Single-file simplicity, 11.9&times; extrapolation</a>
+        <span>Built on nanoGPT (<code>train.py</code> is 404 lines; only PyTorch + NumPy). Fitting four small rungs (<code>d512&ndash;d1280</code>) predicts the unseen 1.2B <code>d2048</code> holdout within <code>0.0019&ndash;0.0102</code> validation loss.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <a href="#muonc">Weight decay ranks cleanly across every scale: MuonC &gt; MuonW &gt; Muon</a>
+        <span>At <code>d2048</code> (20.1B tokens), corrected weight decay (<code>MuonC</code>) lowers loss by <code>0.0325</code> (1.33&times; compute) over <code>Muon</code> and by <code>0.0092</code> (1.08&times;) over <code>MuonW</code>, matching frontier open-lab choices.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <a href="#gated">Gated Attention (G1 Pre-W<sub>O</sub>, 2&sigma;) saves 12.6%&ndash;15.7% net FLOPs</a>
+        <span>Across 526 runs, <code>G1</code> is the only gate position whose gain grows with scale (<code>&minus;0.0337 &rarr; &minus;0.0403</code> loss), slashing attention sinks 4.5&times; and max activations 4.8&times;.</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <a href="#setup">Re-fitting hyperparameter laws is essential</a>
+        <span>Muon's <code>(batch, LR)</code> law does not transfer directly to <code>MuonW</code>: running near Muon's settings costs <code>+0.0221</code> loss at <code>d1280</code>. Re-fitting each recipe's law keeps validation regret below <code>0.0036</code> on <code>MuonW</code> and <code>0.0008</code> on <code>MuonC</code>.</span>
+      </div>
+    </li>
+  </ol>
+</div>
+
+<div class="ar-main">
+
+<!-- ==================== SECTION 1: MOTIVATION ==================== -->
+<section id="motivation">
+  <h2>1. Motivation</h2>
+  <p>Academia produces good ideas, but single-scale wins often fade at scale. Frontier labs need reliable scaling curves, yet industrial frameworks like <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener">Megatron-LM</a> are too heavy for quick hacking.</p>
+  <p>Open scaling efforts like Stanford's <a href="https://marin.community/" target="_blank" rel="noopener">Marin</a> proved the value of a <em>scaling ladder</em>: test ideas across small rungs, fit a scaling law, and check extrapolation before a flagship run. However, Marin depends on a large JAX/Levanter and cluster stack that raises the barrier for small teams.</p>
+  <p><strong>NanoLadder</strong> brings the scaling discipline to <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>. Training stays in one readable PyTorch file with only PyTorch and NumPy as dependencies. It is easy to hack in an afternoon, yet rigorous enough for scaling results.</p>
+
+  <!-- INTERACTIVE FIGURE 1 -->
+  <figure class="poster" id="fig-ladder">
+    <div class="fig-card">
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">The NanoLadder Protocol &amp; Five-Rung Architecture</div>
+          <div class="fig-sub">Click or hover any rung to inspect its model size, token budget, FLOPs, and measured Muon / MuonW / MuonC validation losses</div>
+        </div>
+        <div class="fig-controls">
+          <div class="seg" id="fig1-mode">
+            <button type="button" class="on" data-mode="flops">Compute (FLOPs)</button>
+            <button type="button" data-mode="params">Active Params</button>
+            <button type="button" data-mode="tokens">Tokens</button>
+          </div>
+        </div>
+      </div>
+      <div class="fig-svg-wrap" id="fig1-svg-wrap"></div>
+      <div class="rung-inspector" id="fig1-inspector"></div>
+      <div class="code-strip">
+        <span>Minimal footprint:</span>
+        <span class="code-chip">train.py &middot; 404 lines</span>
+        <span class="code-chip">scripts/ladder.py &middot; 117 lines</span>
+        <span class="code-chip">fit_loss.py &middot; 67 lines</span>
+        <span class="code-chip">deps &middot; PyTorch + NumPy</span>
+      </div>
+    </div>
+    <figcaption><strong>Figure 1.</strong> NanoLadder trains four fitting widths (<code>d512&ndash;d1280</code>, 104&times; compute span) and tests an unseen <code>d2048</code> holdout at <strong>11.90&times;</strong> the compute of <code>d1280</code> (1,243&times; total span). Click any rung bar above to inspect its configuration and three-seed validation loss.</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== SECTION 2: SETUP ==================== -->
+<section id="setup">
+  <h2>2. Setup</h2>
+  <p>The <a href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">release branch</a> keeps the whole pipeline compact: <code>train.py</code> (404 lines), <code>scripts/ladder.py</code> (117 lines), five JSON rung configs, and <code>research/fit_loss.py</code> (67 lines).</p>
+  <ul>
+    <li><strong>Architecture &amp; data:</strong> Pre-RMSNorm GPT with RoPE, QK-Norm, ReLU&sup2; MLP, untied head (<code>head_dim=128</code>), and <code>4,096</code>-token sequences on <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a> with zero token repetition.</li>
+    <li><strong>Separate seeds for tuning and testing:</strong> We use seeds <code>0&ndash;1</code> to tune hyperparameters, seeds <code>2&ndash;4</code> to verify the fitted laws, and reserved seeds <code>10&ndash;12</code> only for final reporting on a separate validation split (offset 50M).</li>
+    <li><strong>Pre-registered holdout:</strong> Fit <code>L(C) = 1.2 + A &middot; (C / C<sub>*</sub>)<sup>&alpha;</sup></code> on <code>d512&ndash;d1280</code>, freeze the <code>d2048</code> prediction, and only then train <code>d2048</code> (<strong>11.90&times;</strong> the compute of <code>d1280</code>).</li>
+  </ul>
+
+  <div class="code-wrap">
+    <button class="copy-btn" type="button" data-copy="cmd-quickstart">Copy</button>
+    <pre id="cmd-quickstart"><code># 1. Reproduce all three 4-point fits and d2048 holdout checks on CPU (&lt;1s)
+python -m research.fit_loss
+
+# 2. Download verified FineWeb100B shards and train one rung on 8 GPUs
+python scripts/ladder.py muonc --rung d512 --prepare
+python scripts/ladder.py muonc --rung d512 --seed 10
+
+# 3. Or run a full 15-run ladder (5 widths &times; 3 seeds) and fit the curve
+python scripts/ladder.py muonc --out runs/full
+python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
+  </div>
+
+  <p>A common pitfall in scaling studies is assuming <strong>hyperparameter laws transfer for free</strong>. Muon's <code>(batch, LR)</code> law does not transfer directly to <code>MuonW</code>. Adding weight decay shifts the optimal batch smaller and pushes the peak LR 22%&ndash;62% higher (at <code>d1280</code>, running <code>MuonW</code> near <code>Muon</code>'s settings loses <code>+0.0221</code> in validation loss). Re-fitting each recipe's own <code>(batch, LR)</code> law keeps validation regret below <code>0.0036</code> on <code>MuonW</code> and <code>0.0008</code> on <code>MuonC</code>.</p>
+
+  <!-- INTERACTIVE FIGURE 2 -->
+  <figure class="poster" id="fig-hp">
+    <div class="fig-card">
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Empirical Hyperparameter Laws &amp; Live Scaling Calculator</div>
+          <div class="fig-sub">Hover or click points for exact values; use the calculator below to forecast batch, LR, and validation loss for any scale</div>
+        </div>
+        <div class="fig-controls">
+          <div class="seg" id="fig2-view">
+            <button type="button" class="on" data-view="laws">Applied LR &amp; Batch</button>
+            <button type="button" data-view="regret">Validation Regret</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend-row" id="fig2-legend"></div>
+      <div class="fig-svg-wrap" id="fig2-svg-wrap"></div>
+      <div class="calc-box">
+        <div class="calc-top">
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:13.5px;margin-right:4px;">Interactive Law Calculator</strong>
+            <span id="calc-presets" style="display:inline-flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="pill-toggle" data-d="512" data-t="361758720">d512</button>
+              <button type="button" class="pill-toggle" data-d="1024" data-t="2894069760">d1024</button>
+              <button type="button" class="pill-toggle on" data-d="2048" data-t="20132659200">d2048</button>
+              <button type="button" class="pill-toggle" data-d="3072" data-t="45000000000">d3072*</button>
+            </span>
+          </div>
+          <div class="seg" id="calc-recipe">
+            <button type="button" data-rec="muon">Muon</button>
+            <button type="button" data-rec="muonw">MuonW</button>
+            <button type="button" class="on" data-rec="muonc">MuonC</button>
+          </div>
+        </div>
+        <div class="calc-grid">
+          <div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Model Width <code>d</code> (depth scales smoothly)</span><span class="val" id="calc-d-val">2048</span></div>
+              <input type="range" id="calc-d" min="512" max="4096" step="128" value="2048">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Training Tokens <code>T</code></span><span class="val" id="calc-t-val">20.1B</span></div>
+              <input type="range" id="calc-t" min="0" max="100" step="1" value="82">
+            </div>
+          </div>
+          <div class="calc-out">
+            <div class="calc-metric">
+              <div class="cm-k">Pred Batch B</div>
+              <div class="cm-v" id="calc-b">240</div>
+              <div class="cm-s" id="calc-b-tok">0.98M tok/step</div>
+            </div>
+            <div class="calc-metric">
+              <div class="cm-k">Peak LR</div>
+              <div class="cm-v" id="calc-lr">1.62e-3</div>
+              <div class="cm-s" id="calc-steps">20,480 steps</div>
+            </div>
+            <div class="calc-metric">
+              <div class="cm-k">Pred Loss</div>
+              <div class="cm-v" id="calc-nll" style="color:var(--muonc);">2.638</div>
+              <div class="cm-s" id="calc-flops">1.54e20 FLOPs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><strong>Figure 2.</strong> Each recipe requires its own fitted laws: <code>B&#x302; = B<sub>0</sub>(T/10<sup>9</sup>)<sup>p</sup>(d/768)<sup>q</sup></code> and <code>LR = &eta;<sub>0</sub>(T/10<sup>9</sup>)<sup>a</sup>(d/768)<sup>b</sup>(B/64)<sup>c</sup></code>. Switch to <em>Validation Regret</em> to compare the re-fitted laws against running <code>MuonW</code> near <code>Muon</code>'s settings.</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== SECTION 3: CASE STUDY I ==================== -->
+<section id="muonc">
+  <h2>3. Case Study I: Weight Decay on Muon</h2>
+  <p>We tested three weight-decay recipes on the exact same Muon backbone and matched training FLOPs:</p>
+  <ul>
+    <li><strong style="color:var(--muon);">Muon (WD 0):</strong> Vanilla orthogonalized updates with zero weight decay.</li>
+    <li><strong style="color:var(--muonw);">MuonW (WD 0.1):</strong> Standard decoupled weight decay (<code>1 &minus; wd &middot; lr<sub>t</sub></code>), following Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>.</li>
+    <li><strong style="color:var(--muonc);">MuonC (WD 0.4 / AdamC 0.05):</strong> <em>Corrected weight decay</em> from Defazio (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">arXiv:2506.02285</a>), scaling normalized layers' decay by <code>lr<sub>t</sub> / lr<sub>max</sub></code> for a per-step shrink of <code>1 &minus; wd &middot; lr<sub>t</sub><sup>2</sup> / lr<sub>max</sub></code>, while keeping ordinary <code>1 &minus; 0.05 &middot; lr<sub>t</sub></code> on the unnormalized LM head.</li>
+  </ul>
+
+  <div class="ar-callout">
+    <strong>Result:</strong> At every width and on every individual seed (<code>10, 11, 12</code>), <strong>MuonC &gt; MuonW &gt; Muon</strong>. At the unseen <code>d2048</code> holdout (1.21B params, 20.1B tokens), <code>MuonC</code> lowers loss by <strong>0.0325</strong> (<strong>1.33&times;</strong> compute, 24.5% FLOPs saved) over <code>Muon</code> and by <strong>0.0092</strong> (<strong>1.08&times;</strong>, 7.5% FLOPs saved) over <code>MuonW</code>.
+  </div>
+
+  <!-- INTERACTIVE FIGURE 3 -->
+  <figure class="poster" id="fig-muon">
+    <div class="fig-card">
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Muon, MuonW, and MuonC Scaling Laws &amp; d2048 Holdout</div>
+          <div class="fig-sub">Matched training FLOPs on FineWeb100B &middot; Click legend pills to isolate curves, or click any point to lock its tooltip</div>
+        </div>
+        <div class="fig-controls">
+          <div class="seg" id="fig3-yaxis">
+            <button type="button" class="on" data-y="excess">Excess Loss (log-log)</button>
+            <button type="button" data-y="raw">Raw Loss</button>
+          </div>
+          <div class="seg" id="fig3-diff">
+            <button type="button" class="on" data-base="muon">Gain vs Muon</button>
+            <button type="button" data-base="muonw">Diff vs MuonW</button>
+          </div>
+          <button type="button" class="pill-toggle" id="fig3-seeds">Show 3 Seeds</button>
+        </div>
+      </div>
+      <div class="legend-row" id="fig3-legend"></div>
+      <div class="fig-svg-wrap" id="fig3-svg-wrap"></div>
+    </div>
+    <figcaption><strong>Figure 3.</strong> <em>Left:</em> Four-point power-law fits (solid, <code>d512&ndash;d1280</code>) extrapolated 11.90&times; in compute (dashed) to the <code>d2048</code> holdout (shaded). Hollow diamonds mark predictions frozen before training <code>d2048</code>. <em>Right:</em> Matched-compute validation loss differences with &plusmn;1 paired seed SD error bars (seeds 10, 11, 12).</figcaption>
+  </figure>
+
+  <p><strong>Why <code>MuonW &gt; Muon</code>:</strong> Orthogonalized updates maintain unit spectral scale even as gradients shrink. Without decay, weight norms drift upward over long runs; decoupled decay (<code>0.1</code>) bounds weights and steepens the scaling slope from <code>&minus;0.07895</code> to <code>&minus;0.08114</code>.</p>
+  <p><strong>Why <code>MuonC &gt; MuonW</code>:</strong> Under constant decoupled decay, decaying the learning rate near the end of training breaks the steady-state balance with RMSNorm and drives late-stage gradient spikes (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">Defazio, 2025</a>). Coupling decay to <code>lr<sub>t</sub><sup>2</sup> / lr<sub>max</sub></code> preserves equilibrium, allowing <strong>4&times; stronger peak decay</strong> (<code>0.4</code>) early while relaxing <strong>20&times; more gently</strong> at the 5% LR floor.</p>
+  <p><strong>Industry alignment:</strong> Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> (16B MoE, 5.7T tokens) and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a> (1T MoE, 15.5T tokens) established decoupled weight decay (<code>MuonW</code>, <code>0.1</code>) as essential for scaling Muon. More recently, Thinking Machines Lab's 975B <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">Inkling</a> (45T tokens) coupled weight decay to <code>lr<sub>t</sub><sup>2</sup></code> in its hybrid Muon/Adam stack, and Stanford's <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">Marin</a> adopted <code>MuonC</code> in its scaling suite. NanoLadder reproduces the exact same ranking on a single node.</p>
+
+  <!-- INTERACTIVE FIGURE 4 -->
+  <figure class="poster" id="fig-muonc-mech">
+    <div class="fig-card">
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Inside MuonC: Shrinkage Schedule &amp; 4&times;4 Decay Grid</div>
+          <div class="fig-sub">Move across the schedule (left) to compare effective shrinkage, and hover cells (right) to inspect the 224-run d512 pilot</div>
+        </div>
+      </div>
+      <div class="fig-svg-wrap" id="fig4-svg-wrap"></div>
+    </div>
+    <figcaption><strong>Figure 4.</strong> <em>Left:</em> Per-step weight shrinkage along the 1% warmup &rarr; linear 5% floor schedule. <code>MuonC</code> regularizes harder during peak learning rate and relaxes sharply during late decay. <em>Right:</em> Full 16-cell <code>MuonC WD &times; AdamC WD</code> pilot at <code>d512</code> (224 runs, each LR-profiled). Block matrices prefer stronger decay (<code>0.4</code>) while embeddings prefer lighter decay (<code>0.05</code>), giving a <code>0.0526</code> loss swing across the grid.</figcaption>
+  </figure>
+
+  <div class="ar-table-wrap">
+    <table class="ar-table">
+      <thead>
+        <tr>
+          <th>Recipe</th>
+          <th class="num">Slope &alpha;</th>
+          <th class="num">d512 Loss</th>
+          <th class="num">d1280 Loss</th>
+          <th class="num">d2048 Pred</th>
+          <th class="num">d2048 Obs (&plusmn;SD)</th>
+          <th class="num">Abs Error</th>
+          <th class="num">&Delta; Loss vs Muon (Eq. FLOPs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag-dot" style="background:var(--muon);"></span><strong>Muon</strong> (WD 0)</td>
+          <td class="num">&minus;0.07895</td>
+          <td class="num">3.7974</td>
+          <td class="num">3.0005</td>
+          <td class="num">2.6785</td>
+          <td class="num">2.6804 &plusmn; 0.0021</td>
+          <td class="num">0.0019</td>
+          <td class="num">Baseline</td>
+        </tr>
+        <tr>
+          <td><span class="tag-dot" style="background:var(--muonw);"></span><strong>MuonW</strong> (WD 0.1)</td>
+          <td class="num">&minus;0.08114</td>
+          <td class="num">3.7829</td>
+          <td class="num">2.9716</td>
+          <td class="num">2.6477</td>
+          <td class="num">2.6571 &plusmn; 0.0012</td>
+          <td class="num">0.0095</td>
+          <td class="num">&minus;0.0233 (1.22&times;)</td>
+        </tr>
+        <tr class="best">
+          <td><span class="tag-dot" style="background:var(--muonc);"></span><strong>MuonC</strong> (0.4 / 0.05)</td>
+          <td class="num"><strong>&minus;0.08129</strong></td>
+          <td class="num"><strong>3.7670</strong></td>
+          <td class="num"><strong>2.9599</strong></td>
+          <td class="num"><strong>2.6378</strong></td>
+          <td class="num"><strong>2.6479 &plusmn; 0.0023</strong></td>
+          <td class="num">0.0102*</td>
+          <td class="num"><strong>&minus;0.0325 (1.33&times;)</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:13.5px;color:var(--ink-3);margin-top:-16px;">*All three holdouts passed NanoLadder's 0.05 prediction-error limit. MuonC's 0.01016 error sat just 0.00016 above a tighter 0.01 target and was accepted after review.</p>
+</section>
+
+<!-- ==================== SECTION 4: CASE STUDY II ==================== -->
+<section id="gated">
+  <h2>4. Case Study II: Gated Attention</h2>
+  <p>To verify that NanoLadder also captures architectural breakthroughs, we ran <strong>526 controlled runs</strong> on NanoLadder's <code>AdamW + QK-Norm</code> baseline (<a href="https://github.com/zzp1012/nanoladder/tree/gated-attention" target="_blank" rel="noopener"><code>gated-attention</code></a>), testing the NeurIPS 2025 Best Paper, <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in Qwen3-Next).</p>
+  <ul>
+    <li><strong>Only <code>G1</code> Pre-<code>W<sub>O</sub></code> grows with scale:</strong> Gating the SDPA output before <code>W<sub>O</sub></code> (<code>Y &middot; 2&sigma;(X W<sub>g</sub>)</code>) strengthens from <code>&minus;0.0337</code> to <code>&minus;0.0403</code> loss going from <code>d512</code> to <code>d768</code>. Every other position (<code>Q</code>, <code>K</code>, <code>V</code>, <code>Post-W<sub>O</sub></code>, and even 3&times;-cost <code>Q+K+V</code>) shrinks at <code>d768</code>.</li>
+    <li><strong>Unit-gain <code>2&sigma;</code> init nearly doubles the win:</strong> Zero-initializing <code>W<sub>g</sub></code> with <code>2&sigma;(X W<sub>g</sub>)</code> preserves exact Dense equivalence (<code>1.0</code>) at step 0 instead of <code>0.5&times;</code> damping, lifting the <code>d768</code> gain from <code>&minus;0.0261</code> to <code>&minus;0.0403</code> at zero cost.</li>
+    <li><strong>Sparsity eliminates sinks and massive activations:</strong> <code>G1 (2&sigma;)</code> drives post-SDPA sparsity from <code>3.6%</code> to <code>17.2%</code>, cuts token-0 attention sink mass <strong>4.5&times;</strong> (<code>0.0099 &rarr; 0.0022</code>), and drops max hidden activations <strong>4.8&times;</strong> (<code>1085 &rarr; 225</code>). Bounding the gate away from zero (<code>NS-sigmoid &isin; [0.5, 1]</code>) erases the entire benefit (<code>+0.0043</code> worse than Dense).</li>
+  </ul>
+
+  <!-- INTERACTIVE FIGURE 5 -->
+  <figure class="poster" id="fig-gated-pos">
+    <div class="fig-card">
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Gate Position Ablation (G1&ndash;G5) &amp; Mechanism Controls</div>
+          <div class="fig-sub">256 Stage-1 runs at d512 &amp; d768 &middot; Switch diagnostics on the right, or view the 8 mechanism controls</div>
+        </div>
+        <div class="fig-controls">
+          <div class="seg" id="fig5-tab">
+            <button type="button" class="on" data-tab="positions">Positions (G1&ndash;G5)</button>
+            <button type="button" data-tab="controls">Mechanism Controls</button>
+          </div>
+          <div class="seg" id="fig5-metric">
+            <button type="button" class="on" data-m="sparsity">Sparsity %</button>
+            <button type="button" data-m="mact">Max Act</button>
+            <button type="button" data-m="sink">Token-0 Sink</button>
+          </div>
+        </div>
+      </div>
+      <div class="fig-svg-wrap" id="fig5-svg-wrap"></div>
+    </div>
+    <figcaption><strong>Figure 5.</strong> <em>Positions tab:</em> <code>G1</code> Pre-<code>W<sub>O</sub></code> is the sole placement that strengthens from <code>d512</code> to <code>d768</code> while pairing high post-SDPA sparsity with <code>4.8&times;</code> lower max activations. <em>Controls tab:</em> Zero-extra-FLOP iso-param <code>G1 (2&sigma;)</code> retains a flat <code>&minus;0.024</code> loss gain, whereas removing near-zero sparsity (<code>NS-sigmoid</code>) turns the gain negative.</figcaption>
+  </figure>
+
+  <p>Across the Stage-2 scaling ladder (270 runs in total: 126 HP-calibration runs on seeds <code>0&ndash;1</code>, 132 validation runs on seeds <code>2&ndash;4</code> passing 4/4 gates, and 12 reporting runs across <code>d512&ndash;d1280</code> spanning 107&times; compute), <code>G1 (2&sigma;)</code> matches the Dense compute exponent (<code>&minus;0.08545</code> vs <code>&minus;0.08566</code>) and shifts the Pareto frontier down by <strong>12.6%&ndash;15.7% net FLOPs</strong> (1.14&times;&ndash;1.19&times; efficiency) even after charging exact gate FLOPs (<code>+2.8%</code> to <code>+6.0%</code>), while learned gate sparsity (<code>gate &lt; 0.1</code>) climbs steadily from <code>32.6%</code> to <code>46.0%</code>.</p>
+
+  <!-- INTERACTIVE FIGURE 6 -->
+  <figure class="poster" id="fig-gated-ladder">
+    <div class="fig-card">
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Gated Attention Scaling Frontier &amp; Sparsity Across Scale</div>
+          <div class="fig-sub">Reserved seeds 10&ndash;12 (exact gate params &amp; FLOPs charged) &middot; Toggle x-axis and right-panel metric</div>
+        </div>
+        <div class="fig-controls">
+          <div class="seg" id="fig6-x">
+            <button type="button" class="on" data-x="flops">vs Training FLOPs</button>
+            <button type="button" data-x="params">vs Active Params</button>
+          </div>
+          <div class="seg" id="fig6-right">
+            <button type="button" class="on" data-r="eg">Net FLOP Savings</button>
+            <button type="button" data-r="sparsity">Gate Sparsity</button>
+          </div>
+        </div>
+      </div>
+      <div class="fig-svg-wrap" id="fig6-svg-wrap"></div>
+    </div>
+    <figcaption><strong>Figure 6.</strong> <em>Left:</em> Parallel scaling curves across <code>d512&ndash;d1280</code> with frozen <code>d1536</code> extrapolation (<code>2.8546</code> vs <code>2.8833</code> predicted; observed Dense holdout is <code>2.9035</code>, Gated <code>d1536</code> execution skipped). <em>Right:</em> Net matched-loss FLOP savings stay steady at <code>12.6%&ndash;15.7%</code> while learned gate sparsity (<code>gate &lt; 0.1</code>) climbs monotonically from <code>32.6%</code> to <code>46.0%</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== SECTION 5: ACKNOWLEDGEMENTS ==================== -->
+<section id="acknowledgements">
+  <h2>5. Acknowledgements</h2>
+  <ul>
+    <li><strong>AI Research Agents:</strong> NanoLadder is compact by design so both humans and autonomous research agents can drive it; calibration audits, orchestration, and ladder engineering were built alongside Codex and Grok Build.</li>
+    <li><strong>Open-Source Foundations:</strong> Thank you to Andrej Karpathy (<a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>), Stanford CRFM &amp; Open Athena (<a href="https://marin.community/" target="_blank" rel="noopener">Marin</a>), Keller Jordan (<a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Muon</a> &amp; <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a>), Moonshot AI (<em>Moonlight</em> &amp; <em>Kimi K2</em>), Aaron Defazio (<em>Corrected Weight Decay / AdamC</em>), Thinking Machines Lab (<em>Inkling</em>), and the Qwen Team (<em>Gated Attention</em>).</li>
+  </ul>
+</section>
+
+<!-- ==================== REFERENCES & CITATION ==================== -->
+<section id="refs">
+  <h2>References</h2>
+  <ol class="refs-list">
+    <li>Zhou, Z. (2026). <em>Nano Scaling Ladder (NanoLadder)</em>. <a href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">github.com/zzp1012/nanoladder</a>.</li>
+    <li>Liu, J., Su, J., et al. / Moonshot AI (2025). <em>Muon is Scalable for LLM Training</em> (Moonlight). <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">arXiv:2502.16982</a>.</li>
+    <li>Kimi Team / Moonshot AI (2025). <em>Kimi K2: Open Agentic Intelligence</em>. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">arXiv:2507.20534</a>.</li>
+    <li>Defazio, A. (2025). <em>Why Gradients Rapidly Increase Near the End of Training</em> (AdamC / Corrected Weight Decay). <a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">arXiv:2506.02285</a>.</li>
+    <li>Qiu, Z., Wang, Z., Zheng, B., Lin, J., et al. / Qwen Team (2025). <em>Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free</em>. NeurIPS 2025 Best Paper. <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">arXiv:2505.06708</a>.</li>
+    <li>Marin Community / Stanford CRFM (2025&ndash;2026). <em>Marin: Open-Source Foundation Model Framework &amp; Scaling Ladders</em>. <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">github.com/marin-community/marin</a>.</li>
+    <li>Thinking Machines Lab (2026). <em>Inkling</em> technical release (hybrid Muon/Adam with lr&sup2;-coupled weight decay). <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">thinkingmachines.ai</a>.</li>
+    <li>Shoeybi, M., Patwary, M., Puri, R., LeGresley, P., Casper, J., &amp; Catanzaro, B. (2019). <em>Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</em>. <a href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener">arXiv:1909.08053</a> &middot; <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener">github.com/NVIDIA/Megatron-LM</a>.</li>
+  </ol>
+
+  <h3>Citation</h3>
+  <div class="code-wrap">
+    <button class="copy-btn" type="button" data-copy="bibtex-block">Copy</button>
+    <pre id="bibtex-block"><code>@misc{zhou2026nanoladder,
+  title  = {NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research},
+  author = {Zhou, Zhanpeng and Gu, Yufei},
+  year   = {2026},
+  url    = {https://github.com/zzp1012/nanoladder}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="ar-footer">
+  <span>NanoLadder &middot; MIT License &middot; 2026</span>
+  <span>Tip: Hover any chart point to inspect exact values; click to lock tooltip.</span>
+</footer>
+
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= VERIFIED REPO DATA ================= */
+  const RUNGS = [
+    { name: 'd512',  role: 'fit',     d: 512,  L: 6,  activeM: 18.87,   totalM: 70.39,   tokens: 361758720,   flops: 1.2418365360439296e17 },
+    { name: 'd768',  role: 'fit',     d: 768,  L: 8,  activeM: 56.62,   totalM: 133.89,  tokens: 1069547520,  flops: 7.7278487563468800e17 },
+    { name: 'd1024', role: 'fit',     d: 1024, L: 12, activeM: 150.99,  totalM: 254.02,  tokens: 2894069760,  flops: 4.3903829150584013e18 },
+    { name: 'd1280', role: 'fit',     d: 1280, L: 14, activeM: 275.25,  totalM: 404.03,  tokens: 5230297088,  flops: 1.2961951539705938e19 },
+    { name: 'd2048', role: 'holdout', d: 2048, L: 20, activeM: 1006.63, totalM: 1212.68, tokens: 20132659200, flops: 1.5430810066999050e20 }
+  ];
+
+  const RECIPES = {
+    muon: {
+      key: 'muon', label: 'Muon', sub: 'WD 0', color: '#365BBC', marker: 'circle',
+      floor: 1.2, A: 2.1282562607, alpha: -0.0789472046, Cstar: 1.5287059643e18,
+      pred: 2.6784566958,
+      lrLaw: { lr0: 0.0024552971, t: 0.0184833333, d: -1.5510121307, b: 0.3645833333 },
+      bLaw:  { b0: 59.8383884804, t: 1.0,          d: -0.9639949304 },
+      batch: [32, 64, 128, 232, 480],
+      lr:    [0.00351003, 0.00245835, 0.00206349, 0.00183320, 0.00118183],
+      steps: [2760, 4080, 5520, 5504, 10240],
+      regret: [0.00000, 0.00350, 0.00683, 0.01213],
+      seeds: [
+        [3.805103, 3.796611, 3.790341],
+        [3.440565, 3.445345, 3.444663],
+        [3.154566, 3.154625, 3.157146],
+        [3.001418, 3.000182, 2.999841],
+        [2.682044, 2.681063, 2.678079]
+      ]
+    },
+    muonw: {
+      key: 'muonw', label: 'MuonW', sub: 'WD 0.1', color: '#C15814', marker: 'square',
+      floor: 1.2, A: 2.1051155982, alpha: -0.0811399578, Cstar: 1.5287059643e18,
+      pred: 2.6476588137,
+      lrLaw: { lr0: 0.0039023020, t: -0.1135968751, d: -1.3054355975, b: 0.5657370831 },
+      bLaw:  { b0: 46.1487861850, t: 0.5849625007,  d: 0.1456104062 },
+      batch: [24, 48, 96, 128, 320],
+      lr:    [0.00426946, 0.00329095, 0.00298825, 0.00245693, 0.00191673],
+      steps: [3680, 5440, 7360, 9976, 15360],
+      regret: [0.00361, 0.00337, 0.00071, 0.00118],
+      nearMuonGap: [0.00393, 0.00947, 0.02440, 0.02213],
+      seeds: [
+        [3.787167, 3.786171, 3.775347],
+        [3.422019, 3.420443, 3.424721],
+        [3.133515, 3.128760, 3.131083],
+        [2.972959, 2.970714, 2.971141],
+        [2.658135, 2.657391, 2.655831]
+      ]
+    },
+    muonc: {
+      key: 'muonc', label: 'MuonC', sub: 'WD 0.4 / 0.05', color: '#008171', marker: 'triangle',
+      floor: 1.2, A: 2.0921118683, alpha: -0.0812854812, Cstar: 1.5287059643e18,
+      pred: 2.6377505232,
+      lrLaw: { lr0: 0.0038493413, t: -0.3159858237, d: -0.7555780314, b: 0.6248514791 },
+      bLaw:  { b0: 55.1439093505, t: 0.7075187496,  d: -0.6820444878 },
+      batch: [32, 64, 96, 128, 240],
+      lr:    [0.00467597, 0.00376842, 0.00285224, 0.00239231, 0.00162257],
+      steps: [2760, 4080, 7360, 9976, 20480],
+      regret: [0.00075, 0.00011, 0.00000, 0.00000],
+      seeds: [
+        [3.777538, 3.767093, 3.756403],
+        [3.409007, 3.409821, 3.411981],
+        [3.119340, 3.117773, 3.118524],
+        [2.963751, 2.957876, 2.958153],
+        [2.649723, 2.648725, 2.645278]
+      ]
+    }
+  };
+  const RECIPE_KEYS = ['muon', 'muonw', 'muonc'];
+  RECIPE_KEYS.forEach(k => {
+    const r = RECIPES[k];
+    r.means = r.seeds.map(arr => arr.reduce((a, b) => a + b, 0) / arr.length);
+    r.sds = r.seeds.map((arr, i) => {
+      const m = r.means[i];
+      return Math.sqrt(arr.reduce((s, v) => s + (v - m) ** 2, 0) / (arr.length - 1));
+    });
+  });
+
+  const DECAY_GRID_AXES = [0.05, 0.10, 0.20, 0.40];
+  const DECAY_GRID = [
+    [{ nll: 3.764979, sd: 0.004989, lr: 0.004741 }, { nll: 3.767578, sd: 0.002013, lr: 0.006321 }, { nll: 3.777208, sd: 0.004652, lr: 0.004741 }, { nll: 3.795107, sd: 0.004309, lr: 0.003161 }],
+    [{ nll: 3.757127, sd: 0.004185, lr: 0.004741 }, { nll: 3.760391, sd: 0.004222, lr: 0.004741 }, { nll: 3.769890, sd: 0.001640, lr: 0.006321 }, { nll: 3.789239, sd: 0.005477, lr: 0.004741 }],
+    [{ nll: 3.747554, sd: 0.003957, lr: 0.004741 }, { nll: 3.751047, sd: 0.004520, lr: 0.004741 }, { nll: 3.760349, sd: 0.004476, lr: 0.004741 }, { nll: 3.779181, sd: 0.002839, lr: 0.004741 }],
+    [{ nll: 3.742528, sd: 0.004548, lr: 0.004741 }, { nll: 3.744639, sd: 0.002156, lr: 0.004741 }, { nll: 3.753327, sd: 0.003023, lr: 0.004741 }, { nll: 3.772967, sd: 0.003312, lr: 0.004741 }]
+  ];
+
+  const GATED_POS = [
+    { name: 'G1 Pre-W_O (2σ)',   short: 'G1 Pre-W_O (2σ)', formula: 'SDPA(Q, K, V) · 2σ',          flop: '+8.3%',  d512: 0.0337, d768: 0.0403, sparsity: 17.2, mact: 225,  sink: 0.0022, gmean: 0.436, grows: true },
+    { name: 'G1 Pre-W_O (1σ)',   short: 'G1 Pre-W_O (1σ)', formula: 'SDPA(Q, K, V) · σ',           flop: '+8.3%',  d512: 0.0157, d768: 0.0261, sparsity: 20.1, mact: 219,  sink: 0.0022, gmean: 0.281, grows: true },
+    { name: 'Joint Q+K+V (2σ)',  short: 'Q+K+V (2σ, 3×)',  formula: 'SDPA(Q·2σ, K·2σ, V·2σ)',      flop: '+25.0%', d512: 0.0290, d768: 0.0235, sparsity: 21.2, mact: 198,  sink: 0.0209, gmean: 0.925, grows: false },
+    { name: 'G2 Value (2σ)',     short: 'G2 Value (2σ)',   formula: 'SDPA(Q, K, V · 2σ)',          flop: '+8.3%',  d512: 0.0257, d768: 0.0214, sparsity: 15.2, mact: 268,  sink: 0.0058, gmean: 0.374, grows: false },
+    { name: 'G3 Key (2σ)',       short: 'G3 Key (2σ)',     formula: 'SDPA(Q, K · 2σ, V)',          flop: '+8.3%',  d512: 0.0158, d768: 0.0132, sparsity: 4.0,  mact: 999,  sink: 0.0124, gmean: 1.256, grows: false },
+    { name: 'G3 Query (2σ)',     short: 'G3 Query (2σ)',   formula: 'SDPA(Q · 2σ, K, V)',          flop: '+8.3%',  d512: 0.0181, d768: 0.0117, sparsity: 4.0,  mact: 1544, sink: 0.0099, gmean: 1.094, grows: false },
+    { name: 'G2 Value (1σ)',     short: 'G2 Value (1σ)',   formula: 'SDPA(Q, K, V · σ)',           flop: '+8.3%',  d512: 0.0072, d768: 0.0099, sparsity: 13.4, mact: 210,  sink: 0.0049, gmean: 0.238, grows: false },
+    { name: 'G5 Post-W_O (2σ)',  short: 'G5 Post-W_O (2σ)',formula: 'W_O(SDPA(Q, K, V)) · 2σ',     flop: '+8.3%',  d512: 0.0122, d768: 0.0044, sparsity: 3.0,  mact: 334,  sink: 0.0033, gmean: 0.835, grows: false }
+  ];
+  const DENSE_DIAG = { sparsity: 3.6, mact: 1085, sink: 0.0099 };
+
+  const GATED_CONTROLS = [
+    { name: 'G1 (2σ) Iso-Param',    delta: -0.0239, d768: -0.0242, flop: '0.0%',  note: 'G1 (2σ) + 3.5d MLP: pure zero-extra-FLOP win, flat across scales' },
+    { name: 'G1 (1σ) Iso-Param',    delta: -0.0102, d768: -0.0185, flop: '0.0%',  note: '1σ iso-param also strengthens with scale (−0.0102 → −0.0185)' },
+    { name: 'G1 Bias +2.0',         delta: -0.0105, d768: null,    flop: '+8.3%', note: 'Additive +2 bias saturates sigmoid gradients (3.2× weaker than 2σ)' },
+    { name: 'G1 (1σ), No QK-Norm',  delta: -0.0101, d768: null,    flop: '+8.3%', note: 'G1 and QK-Norm (−0.0072 alone) stack complementarily (−0.0157 combined)' },
+    { name: 'G1 Headwise (2σ)',     delta: -0.0061, d768: null,    flop: '+0.1%', note: '1 scalar/head kills sinks (0.0017), but 5.5× weaker than per-channel' },
+    { name: 'G4 Q/K Pre-QKNorm',    delta: +0.00465,d768: null,    flop: '+8.3%', note: 'Q (+0.0040) / K (+0.0053): subsequent RMSNorm cancels multiplicative scaling' },
+    { name: 'G1 NS-Sigmoid [0.5,1]',delta: +0.0043, d768: null,    flop: '+8.3%', note: 'Bounding gate away from zero erases all benefit (+0.0043 worse)' },
+    { name: 'G3 Key (1σ)',          delta: +0.0133, d768: null,    flop: '+8.3%', note: '0.5× initial scaling halves softmax logit temperature (Query +0.0060)' }
+  ];
+
+  const GATED_LADDER = [
+    { name: 'd512',  role: 'fit',  denseP: 18.87, gatedP: 20.4,  denseC: 1.2418e17, gatedC: 1.28e17, denseNLL: 3.9318, gatedNLL: 3.8918, sd: 0.0070, rawD: -0.0400, isoD: -0.0337, eg: 13.5, mult: 1.16, gateLt01: 32.6, postSparsity: 15.8, flopDelta: '+2.8%' },
+    { name: 'd768',  role: 'fit',  denseP: 56.62, gatedP: 61.3,  denseC: 7.7278e17, gatedC: 8.03e17, denseNLL: 3.5224, gatedNLL: 3.4811, sd: 0.0027, rawD: -0.0413, isoD: -0.0337, eg: 15.7, mult: 1.19, gateLt01: 37.3, postSparsity: 17.7, flopDelta: '+3.9%' },
+    { name: 'd1024', role: 'fit',  denseP: 150.99,gatedP: 163.6, denseC: 4.3904e18, gatedC: 4.61e18, denseNLL: 3.2005, gatedNLL: 3.1663, sd: 0.0011, rawD: -0.0342, isoD: -0.0259, eg: 14.2, mult: 1.17, gateLt01: 42.6, postSparsity: 19.7, flopDelta: '+5.0%' },
+    { name: 'd1280', role: 'fit',  denseP: 275.25,gatedP: 298.2, denseC: 1.2962e19, gatedC: 1.37e19, denseNLL: 3.0368, gatedNLL: 3.0073, sd: 0.0038, rawD: -0.0295, isoD: -0.0210, eg: 12.6, mult: 1.14, gateLt01: 46.0, postSparsity: 21.3, flopDelta: '+5.6%' },
+    { name: 'd1536', role: 'pred', denseP: 452.98,gatedP: 490.7, denseC: 3.4295e19, gatedC: 3.63e19, denseNLL: 2.8833, gatedNLL: 2.8546, sd: null,   rawD: -0.0288, isoD: -0.0204, eg: 13.3, mult: 1.15, gateLt01: null, postSparsity: null, flopDelta: '+6.0%', denseObs: 2.9035 }
+  ];
+
+  /* ================= SVG & TOOLTIP HELPERS ================= */
+  const NS = 'http://www.w3.org/2000/svg';
+  const SANS = '"Hanken Grotesk", -apple-system, sans-serif';
+  const MONO = '"JetBrains Mono", ui-monospace, monospace';
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'text') n.textContent = v;
+        else n.setAttribute(k, v);
+      }
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function makeTip(figEl) {
+    let tip = figEl.querySelector('.nt-tip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'nt-tip';
+      figEl.appendChild(tip);
+    }
+    let locked = false;
+    function position(ev) {
+      const r = figEl.getBoundingClientRect();
+      const px = ev.clientX - r.left;
+      const py = ev.clientY - r.top;
+      const tw = tip.offsetWidth || 240;
+      const th = tip.offsetHeight || 90;
+      let left = px + 14;
+      if (left + tw > figEl.clientWidth - 8) left = Math.max(8, px - tw - 14);
+      let top = py - th - 12;
+      if (top < 8) top = py + 16;
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+    figEl.addEventListener('click', (e) => {
+      if (locked && !e.target.closest('[data-tip]')) {
+        locked = false;
+        tip.classList.remove('locked', 'on');
+      }
+    });
+    return {
+      bind(node, htmlFn) {
+        node.setAttribute('data-tip', '1');
+        node.style.cursor = 'pointer';
+        node.addEventListener('mouseenter', (ev) => {
+          if (locked) return;
+          tip.innerHTML = htmlFn();
+          tip.classList.add('on');
+          position(ev);
+        });
+        node.addEventListener('mousemove', (ev) => {
+          if (!locked) position(ev);
+        });
+        node.addEventListener('mouseleave', () => {
+          if (!locked) tip.classList.remove('on');
+        });
+        node.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (locked && tip._owner === node) {
+            locked = false;
+            tip._owner = null;
+            tip.classList.remove('locked', 'on');
+          } else {
+            tip.innerHTML = htmlFn();
+            tip._owner = node;
+            locked = true;
+            tip.classList.add('on', 'locked');
+            position(ev);
+          }
+        });
+      },
+      showAt(ev, html) {
+        if (locked) return;
+        tip.innerHTML = html;
+        tip.classList.add('on');
+        position(ev);
+      },
+      hide() {
+        if (!locked) tip.classList.remove('on');
+      }
+    };
+  }
+
+  function drawMarker(parent, shape, x, y, r, fill, stroke = '#fff', sw = 1.4) {
+    if (shape === 'square') {
+      return el('rect', { x: x - r, y: y - r, width: r * 2, height: r * 2, rx: 1.5, fill, stroke, 'stroke-width': sw }, parent);
+    }
+    if (shape === 'triangle') {
+      const h = r * 1.25;
+      const pts = `${x},${y - h} ${x + r * 1.15},${y + h * 0.78} ${x - r * 1.15},${y + h * 0.78}`;
+      return el('polygon', { points: pts, fill, stroke, 'stroke-width': sw }, parent);
+    }
+    if (shape === 'diamond') {
+      const d = r * 1.25;
+      const pts = `${x},${y - d} ${x + d},${y} ${x},${y + d} ${x - d},${y}`;
+      return el('polygon', { points: pts, fill, stroke, 'stroke-width': sw }, parent);
+    }
+    return el('circle', { cx: x, cy: y, r, fill, stroke, 'stroke-width': sw }, parent);
+  }
+
+  function fmtTok(n) {
+    return n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : (n / 1e6).toFixed(0) + 'M';
+  }
+  function fmtSci(x) {
+    const e = Math.floor(Math.log10(x));
+    const m = x / Math.pow(10, e);
+    return `${m.toFixed(2)}e${e}`;
+  }
+  function lawPredict(r, C) {
+    return r.floor + r.A * Math.pow(C / r.Cstar, r.alpha);
+  }
+
+  /* ================= FIGURE 1: LADDER OVERVIEW ================= */
+  (function initFig1() {
+    const wrap = document.getElementById('fig1-svg-wrap');
+    const insp = document.getElementById('fig1-inspector');
+    let mode = 'flops';
+    let selected = 4;
+
+    function renderInspector(idx) {
+      const rg = RUNGS[idx];
+      const m0 = RECIPES.muon.means[idx];
+      const mw = RECIPES.muonw.means[idx];
+      const mc = RECIPES.muonc.means[idx];
+      insp.innerHTML = `
+        <div class="ri-cell">
+          <div class="ri-k">${rg.name} &middot; ${rg.role === 'holdout' ? 'Unseen Holdout' : 'Fitting Rung'}</div>
+          <div class="ri-v">${rg.L} layers &middot; d=${rg.d}</div>
+          <div class="ri-s">${rg.activeM.toFixed(1)}M active / ${rg.totalM.toFixed(1)}M total</div>
+        </div>
+        <div class="ri-cell">
+          <div class="ri-k">Data &amp; Compute</div>
+          <div class="ri-v">${fmtTok(rg.tokens)} tok</div>
+          <div class="ri-s">${fmtSci(rg.flops)} FLOPs (${(rg.flops / RUNGS[0].flops).toFixed(0)}&times; d512)</div>
+        </div>
+        <div class="ri-cell">
+          <div class="ri-k">Muon / MuonW Loss</div>
+          <div class="ri-v"><span style="color:var(--muon);">${m0.toFixed(4)}</span> / <span style="color:var(--muonw);">${mw.toFixed(4)}</span></div>
+          <div class="ri-s">B=${RECIPES.muon.batch[idx]} vs B=${RECIPES.muonw.batch[idx]} seq</div>
+        </div>
+        <div class="ri-cell">
+          <div class="ri-k">MuonC Best Loss</div>
+          <div class="ri-v" style="color:var(--muonc);">${mc.toFixed(4)}</div>
+          <div class="ri-s">&Delta; = &minus;${(m0 - mc).toFixed(4)} vs Muon (B=${RECIPES.muonc.batch[idx]})</div>
+        </div>
+      `;
+    }
+
+    function draw() {
+      wrap.innerHTML = '';
+      const W = 760, H = 256;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+
+      const steps = [
+        { n: '1', t: 'Tune HP Laws', s: 'seeds 0–1' },
+        { n: '2', t: 'Verify Laws', s: 'seeds 2–4' },
+        { n: '3', t: 'Fit 4 Rungs', s: 'd512 → d1280' },
+        { n: '4', t: 'Freeze & Test', s: '11.9× d2048' }
+      ];
+      steps.forEach((st, i) => {
+        const x = 16 + i * 186;
+        const isLast = i === 3;
+        el('rect', { x, y: 6, width: 170, height: 34, rx: 7, fill: isLast ? '#E8F0FE' : '#F8F9FA', stroke: isLast ? '#A8C7FA' : '#E8EAED' }, svg);
+        el('circle', { cx: x + 18, cy: 23, r: 9.5, fill: isLast ? '#1A73E8' : '#202124' }, svg);
+        el('text', { x: x + 18, y: 27, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#fff', text: st.n }, svg);
+        el('text', { x: x + 34, y: 20, 'font-family': SANS, 'font-size': 12, 'font-weight': 700, fill: '#202124', text: st.t }, svg);
+        el('text', { x: x + 34, y: 33, 'font-family': MONO, 'font-size': 10, fill: '#5F6368', text: st.s }, svg);
+        if (i < 3) {
+          el('path', { d: `M${x + 172},23 L${x + 183},23 M${x + 179},19 L${x + 183},23 L${x + 179},27`, stroke: '#9AA0A6', 'stroke-width': 1.5, fill: 'none', 'stroke-linecap': 'round' }, svg);
+        }
+      });
+
+      const vals = RUNGS.map(r => mode === 'flops' ? r.flops : (mode === 'params' ? r.activeM : r.tokens));
+      const logMin = Math.log10(vals[0]) - 0.35;
+      const logMax = Math.log10(vals[4]) + 0.04;
+      const baseY = 216, topY = 104;
+      const yOf = v => baseY - ((Math.log10(v) - logMin) / (logMax - logMin)) * (baseY - topY);
+
+      el('rect', { x: 586, y: 52, width: 158, height: 194, rx: 8, fill: '#F3F6FB', stroke: '#D3E3FD', 'stroke-dasharray': '4 3' }, svg);
+      el('text', { x: 665, y: 69, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#0B57D0', text: 'UNSEEN HOLDOUT (11.9×)' }, svg);
+      el('text', { x: 294, y: 69, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 600, fill: '#5F6368', text: 'FOUR FITTING RUNGS (SEEDS 10, 11, 12)' }, svg);
+
+      el('line', { x1: 24, y1: baseY, x2: 736, y2: baseY, stroke: '#DADCE0', 'stroke-width': 1 }, svg);
+
+      const xs = [84, 214, 344, 474, 665];
+      let pathD = '';
+      xs.forEach((x, i) => {
+        const y = yOf(vals[i]);
+        pathD += (i === 0 ? `M${x},${y}` : ` L${x},${y}`);
+      });
+      el('path', { d: pathD, fill: 'none', stroke: '#C2D7FB', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, svg);
+
+      RUNGS.forEach((rg, i) => {
+        const x = xs[i];
+        const y = yOf(vals[i]);
+        const bw = 78;
+        const isSel = i === selected;
+        const isHold = rg.role === 'holdout';
+        const g = el('g', { style: 'cursor:pointer;' }, svg);
+        const fill = isHold ? (isSel ? '#1A73E8' : '#4285F4') : (isSel ? '#008171' : '#5C7C99');
+        el('rect', {
+          x: x - bw / 2, y, width: bw, height: baseY - y, rx: 6,
+          fill, opacity: isSel ? 1 : 0.78,
+          stroke: isSel ? '#202124' : 'none', 'stroke-width': isSel ? 2 : 0
+        }, g);
+
+        const lbl = mode === 'flops' ? fmtSci(rg.flops) : (mode === 'params' ? `${rg.activeM.toFixed(0)}M` : fmtTok(rg.tokens));
+        el('text', { x, y: y - 8, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 11.5, 'font-weight': 600, fill: isSel ? '#202124' : '#5F6368', text: lbl }, g);
+        el('text', { x, y: baseY + 16, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 13, 'font-weight': isHold || isSel ? 700 : 600, fill: isHold ? '#0B57D0' : '#202124', text: rg.name }, g);
+        el('text', { x, y: baseY + 30, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: `${rg.L}L · ${RECIPES.muonc.means[i].toFixed(3)}` }, g);
+
+        g.addEventListener('mouseenter', () => { selected = i; renderInspector(i); draw(); });
+        g.addEventListener('click', () => { selected = i; renderInspector(i); draw(); });
+      });
+
+      el('text', { x: 544, y: 150, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 11, 'font-weight': 600, fill: '#0B57D0', text: '11.90×' }, svg);
+      el('text', { x: 544, y: 163, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'compute' }, svg);
+    }
+
+    document.getElementById('fig1-mode').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-mode]');
+      if (!b) return;
+      mode = b.dataset.mode;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    renderInspector(selected);
+    draw();
+  })();
+
+  /* ================= FIGURE 2: HP LAWS & CALCULATOR ================= */
+  (function initFig2() {
+    const figEl = document.getElementById('fig-hp');
+    const wrap = document.getElementById('fig2-svg-wrap');
+    const legWrap = document.getElementById('fig2-legend');
+    const tip = makeTip(figEl);
+    let view = 'laws';
+    let focusRec = null;
+
+    function buildLegend() {
+      legWrap.innerHTML = '';
+      RECIPE_KEYS.forEach(k => {
+        const r = RECIPES[k];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'leg-btn' + (focusRec && focusRec !== k ? ' dim' : '') + (focusRec === k ? ' active' : '');
+        btn.innerHTML = `<span style="width:10px;height:10px;border-radius:2px;background:${r.color};display:inline-block;"></span>${r.label} <span style="font-weight:400;color:#5F6368;">(${r.sub})</span>`;
+        btn.addEventListener('click', () => {
+          focusRec = focusRec === k ? null : k;
+          buildLegend();
+          draw();
+        });
+        legWrap.appendChild(btn);
+      });
+    }
+
+    function draw() {
+      wrap.innerHTML = '';
+      const W = 760, H = 265;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+
+      if (view === 'laws') {
+        const panels = [
+          { title: 'Peak Learning Rate (×10⁻³)', x0: 48, x1: 358, yMin: 0.8, yMax: 5.2, ticks: [1, 2, 3, 4, 5], getY: (r, i) => r.lr[i] * 1000, fmt: v => v.toFixed(3) },
+          { title: 'Global Batch Size (sequences)', x0: 432, x1: 738, yMin: 0, yMax: 590, ticks: [0, 120, 240, 360, 480], getY: (r, i) => r.batch[i], fmt: v => String(v) }
+        ];
+        const yTop = 36, yBot = 226;
+
+        panels.forEach((p, pi) => {
+          el('text', { x: p.x0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: p.title }, svg);
+          const xOf = i => p.x0 + 18 + (i / 4) * (p.x1 - p.x0 - 44);
+          const yOf = v => yBot - ((v - p.yMin) / (p.yMax - p.yMin)) * (yBot - yTop);
+
+          const hx = (xOf(3) + xOf(4)) / 2;
+          el('rect', { x: hx, y: yTop, width: p.x1 - hx + 6, height: yBot - yTop, fill: '#F3F6FB', rx: 4 }, svg);
+          el('text', { x: xOf(4), y: yTop + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 10, 'font-weight': 700, fill: '#0B57D0', text: 'HOLDOUT' }, svg);
+
+          p.ticks.forEach(tk => {
+            const yy = yOf(tk);
+            el('line', { x1: p.x0, y1: yy, x2: p.x1, y2: yy, stroke: '#E8EAED', 'stroke-width': 1 }, svg);
+            el('text', { x: p.x0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 11, fill: '#5F6368', text: String(tk) }, svg);
+          });
+
+          RUNGS.forEach((rg, i) => {
+            el('text', { x: xOf(i), y: yBot + 18, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, 'font-weight': i === 4 ? 700 : 500, fill: i === 4 ? '#202124' : '#5F6368', text: rg.name }, svg);
+          });
+
+          RECIPE_KEYS.forEach((k, ri) => {
+            const r = RECIPES[k];
+            const op = focusRec && focusRec !== k ? 0.16 : 1;
+            const g = el('g', { opacity: op }, svg);
+            const ptsFit = [0, 1, 2, 3].map(i => `${xOf(i)},${yOf(p.getY(r, i))}`).join(' ');
+            el('polyline', { points: ptsFit, fill: 'none', stroke: r.color, 'stroke-width': 2.2 }, g);
+            el('line', { x1: xOf(3), y1: yOf(p.getY(r, 3)), x2: xOf(4), y2: yOf(p.getY(r, 4)), stroke: r.color, 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, g);
+
+            const endY = yOf(p.getY(r, 4));
+            el('text', { x: xOf(4) + 9, y: endY + 4, 'font-family': MONO, 'font-size': 11, 'font-weight': 700, fill: r.color, text: p.fmt(p.getY(r, 4)) }, g);
+
+            RUNGS.forEach((rg, i) => {
+              const cx = xOf(i), cy = yOf(p.getY(r, i));
+              const rad = (pi === 1 ? [5.5, 4.8, 3.8][ri] : 4.6);
+              drawMarker(g, r.marker, cx, cy, rad, r.color);
+              const hit = el('circle', { cx, cy, r: 10, fill: 'transparent' }, g);
+              tip.bind(hit, () => `
+                <b style="color:${r.color};">${r.label} &middot; ${rg.name}</b>
+                <div class="nt-row"><span class="nt-k">Peak LR</span><span>${r.lr[i].toFixed(6)}</span></div>
+                <div class="nt-row"><span class="nt-k">Global Batch</span><span>${r.batch[i]} seq (${(r.batch[i] * 4096 / 1e3).toFixed(0)}K tok)</span></div>
+                <div class="nt-row"><span class="nt-k">Opt Steps</span><span>${r.steps[i].toLocaleString()}</span></div>
+                <div class="nt-row"><span class="nt-k">Val Loss</span><span>${r.means[i].toFixed(5)}</span></div>
+              `);
+            });
+          });
+        });
+      } else {
+        // Validation Regret Comparison (seeds 2–4): MuonW near Muon's HPs vs re-fitted laws
+        const x0 = 64, x1 = 730, yTop = 38, yBot = 222;
+        el('text', { x: x0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Validation Loss Regret (lower = better): Re-fitted Laws vs Running MuonW Near Muon Settings' }, svg);
+        const yMax = 0.028;
+        const yOf = v => yBot - (v / yMax) * (yBot - yTop);
+        [0, 0.005, 0.010, 0.015, 0.020, 0.025].forEach(tk => {
+          const yy = yOf(tk);
+          const isGate = tk === 0.010;
+          el('line', { x1: x0, y1: yy, x2: x1, y2: yy, stroke: isGate ? '#EA4335' : '#E8EAED', 'stroke-width': isGate ? 1.2 : 1, 'stroke-dasharray': isGate ? '4 3' : '' }, svg);
+          el('text', { x: x0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: isGate ? '#D93025' : '#5F6368', text: tk.toFixed(3) }, svg);
+        });
+        el('text', { x: x1 - 4, y: yOf(0.010) - 5, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10.5, 'font-weight': 700, fill: '#D93025', text: '0.010 validation limit (MuonW & MuonC)' }, svg);
+
+        const series = [
+          { label: 'MuonW near Muon HPs', color: '#9AA0A6', vals: RECIPES.muonw.nearMuonGap },
+          { label: 'Muon Law',            color: RECIPES.muon.color,  vals: RECIPES.muon.regret },
+          { label: 'MuonW Law (refit)',   color: RECIPES.muonw.color, vals: RECIPES.muonw.regret },
+          { label: 'MuonC Law (refit)',   color: RECIPES.muonc.color, vals: RECIPES.muonc.regret }
+        ];
+        const groupW = (x1 - x0) / 4;
+        for (let wi = 0; wi < 4; wi++) {
+          const gx = x0 + wi * groupW + groupW * 0.13;
+          const bw = (groupW * 0.74) / series.length;
+          el('text', { x: x0 + (wi + 0.5) * groupW, y: yBot + 18, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 12.5, 'font-weight': 600, fill: '#202124', text: RUNGS[wi].name }, svg);
+          series.forEach((s, si) => {
+            const v = s.vals[wi];
+            const bx = gx + si * bw + 2;
+            const h = Math.max(2, yBot - yOf(v));
+            const bar = el('rect', { x: bx, y: yBot - h, width: bw - 4, height: h, rx: 3, fill: s.color }, svg);
+            el('text', { x: bx + (bw - 4) / 2, y: yBot - h - 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 9, 'font-weight': 600, fill: s.color, text: v.toFixed(4) }, svg);
+            tip.bind(bar, () => `
+              <b style="color:${s.color};">${s.label} &middot; ${RUNGS[wi].name}</b>
+              <div class="nt-row"><span class="nt-k">Loss Regret</span><span>+${v.toFixed(5)}</span></div>
+              <div class="nt-sub">${si === 0 ? 'Closest tested MuonW grid point to Muon’s (batch, LR) loses up to 0.0244 at scale.' : 'Re-fitted law evaluated on separate validation seeds 2–4.'}</div>
+            `);
+          });
+        }
+      }
+    }
+
+    document.getElementById('fig2-view').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-view]');
+      if (!b) return;
+      view = b.dataset.view;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+
+    // Live Calculator
+    let calcRec = 'muonc';
+    const dSlider = document.getElementById('calc-d');
+    const tSlider = document.getElementById('calc-t');
+    function updateCalc() {
+      const r = RECIPES[calcRec];
+      const d = Number(dSlider.value);
+      const frac = Number(tSlider.value) / 100;
+      const T = 3e8 * Math.pow(50e9 / 3e8, frac);
+      document.getElementById('calc-d-val').textContent = d;
+      document.getElementById('calc-t-val').textContent = fmtTok(T);
+
+      const bRaw = r.bLaw.b0 * Math.pow(T / 1e9, r.bLaw.t) * Math.pow(d / 768, r.bLaw.d);
+      const B = Math.max(8, Math.round(bRaw / 8) * 8);
+      const LR = r.lrLaw.lr0 * Math.pow(T / 1e9, r.lrLaw.t) * Math.pow(d / 768, r.lrLaw.d) * Math.pow(B / 64, r.lrLaw.b);
+      const steps = Math.round(T / (B * 4096));
+      const L = Math.max(4, Math.round(d * 20 / 2048));
+      const N_total = L * 12 * d * d + 2 * 50304 * d;
+      const C = 6 * N_total * T + 12 * L * 4096 * d * T;
+      const nll = lawPredict(r, C);
+
+      document.getElementById('calc-b').textContent = B;
+      document.getElementById('calc-b-tok').textContent = `${(B * 4096 / 1e6).toFixed(2)}M tok/step`;
+      document.getElementById('calc-lr').textContent = LR.toExponential(2);
+      document.getElementById('calc-steps').textContent = `${steps.toLocaleString()} steps`;
+      const nllEl = document.getElementById('calc-nll');
+      nllEl.textContent = nll.toFixed(3);
+      nllEl.style.color = r.color;
+      document.getElementById('calc-flops').textContent = `${fmtSci(C)} FLOPs`;
+    }
+    document.getElementById('calc-recipe').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-rec]');
+      if (!b) return;
+      calcRec = b.dataset.rec;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      updateCalc();
+    });
+    document.getElementById('calc-presets').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-d]');
+      if (!b) return;
+      dSlider.value = b.dataset.d;
+      const targetT = Number(b.dataset.t);
+      const frac = Math.log(targetT / 3e8) / Math.log(50e9 / 3e8);
+      tSlider.value = Math.max(0, Math.min(100, Math.round(frac * 100)));
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      updateCalc();
+    });
+    dSlider.addEventListener('input', () => {
+      document.querySelectorAll('#calc-presets button').forEach(x => x.classList.remove('on'));
+      updateCalc();
+    });
+    tSlider.addEventListener('input', () => {
+      document.querySelectorAll('#calc-presets button').forEach(x => x.classList.remove('on'));
+      updateCalc();
+    });
+
+    buildLegend();
+    draw();
+    updateCalc();
+  })();
+
+  /* ================= FIGURE 3: MUON / MUONW / MUONC SCALING ================= */
+  (function initFig3() {
+    const figEl = document.getElementById('fig-muon');
+    const wrap = document.getElementById('fig3-svg-wrap');
+    const legWrap = document.getElementById('fig3-legend');
+    const tip = makeTip(figEl);
+
+    let yMode = 'excess';
+    let diffBase = 'muon';
+    let showSeeds = false;
+    let focusRec = null;
+
+    function buildLegend() {
+      legWrap.innerHTML = '';
+      RECIPE_KEYS.forEach(k => {
+        const r = RECIPES[k];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'leg-btn' + (focusRec && focusRec !== k ? ' dim' : '') + (focusRec === k ? ' active' : '');
+        btn.innerHTML = `<span style="width:10px;height:10px;border-radius:50%;background:${r.color};display:inline-block;"></span>${r.label} <span style="font-weight:400;color:#5F6368;">(${r.sub}, &alpha;=${r.alpha.toFixed(4)})</span>`;
+        btn.addEventListener('click', () => {
+          focusRec = focusRec === k ? null : k;
+          buildLegend();
+          draw();
+        });
+        legWrap.appendChild(btn);
+      });
+    }
+
+    function draw() {
+      wrap.innerHTML = '';
+      const W = 760, H = 315;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+
+      // ----- LEFT PANEL: Loss vs FLOPs -----
+      const lx0 = 54, lx1 = 412, lyTop = 34, lyBot = 264;
+      el('text', { x: lx0, y: 17, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: yMode === 'excess' ? 'Excess Loss (Loss − 1.2) vs Compute · log–log' : 'Validation Loss vs Compute · log FLOPs' }, svg);
+
+      const cMin = 8.8e16, cMax = 2.4e20;
+      const xOfC = C => lx0 + ((Math.log10(C) - Math.log10(cMin)) / (Math.log10(cMax) - Math.log10(cMin))) * (lx1 - lx0);
+      const yMin = yMode === 'excess' ? 1.35 : 2.55;
+      const yMax = yMode === 'excess' ? 2.85 : 3.92;
+      const yOfL = v => yMode === 'excess'
+        ? lyBot - ((Math.log10(v) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin))) * (lyBot - lyTop)
+        : lyBot - ((v - yMin) / (yMax - yMin)) * (lyBot - lyTop);
+
+      const holdX0 = xOfC(RUNGS[3].flops);
+      el('rect', { x: holdX0, y: lyTop, width: lx1 - holdX0, height: lyBot - lyTop, fill: '#F3F6FB', rx: 4 }, svg);
+      el('line', { x1: holdX0, y1: lyTop, x2: holdX0, y2: lyBot, stroke: '#C2D7FB', 'stroke-dasharray': '3 3' }, svg);
+      el('text', { x: (holdX0 + lx1) / 2, y: lyTop + 14, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 10, 'font-weight': 700, fill: '#0B57D0', text: '11.90× HOLDOUT' }, svg);
+
+      const yTicks = yMode === 'excess' ? [1.4, 1.6, 1.9, 2.2, 2.6] : [2.6, 2.9, 3.2, 3.5, 3.8];
+      yTicks.forEach(tk => {
+        const yy = yOfL(tk);
+        el('line', { x1: lx0, y1: yy, x2: lx1, y2: yy, stroke: '#E8EAED' }, svg);
+        el('text', { x: lx0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 11, fill: '#5F6368', text: tk.toFixed(1) }, svg);
+      });
+
+      [17, 18, 19, 20].forEach(exp => {
+        const xx = xOfC(Math.pow(10, exp));
+        el('line', { x1: xx, y1: lyTop, x2: xx, y2: lyBot, stroke: '#F1F3F4' }, svg);
+        const tx = el('text', { x: xx, y: lyBot + 17, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 11, fill: '#5F6368' }, svg);
+        tx.textContent = '10';
+        el('tspan', { dy: -4, 'font-size': 8.5, text: String(exp) }, tx);
+      });
+      el('text', { x: (lx0 + lx1) / 2, y: lyBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Training FLOPs (log scale)' }, svg);
+
+      RUNGS.forEach((rg, i) => {
+        const cx = xOfC(rg.flops);
+        const topVal = yMode === 'excess' ? RECIPES.muon.means[i] - 1.2 : RECIPES.muon.means[i];
+        el('text', { x: cx + (i === 4 ? -4 : 0), y: yOfL(topVal) - 11, 'text-anchor': i === 4 ? 'end' : 'middle', 'font-family': SANS, 'font-size': 10.5, 'font-weight': i === 4 ? 700 : 500, fill: i === 4 ? '#202124' : '#5F6368', text: rg.name }, svg);
+      });
+
+      RECIPE_KEYS.forEach(k => {
+        const r = RECIPES[k];
+        const op = focusRec && focusRec !== k ? 0.14 : 1;
+        const g = el('g', { opacity: op }, svg);
+
+        let dFit = '', dExt = '';
+        for (let s = 0; s <= 40; s++) {
+          const C = RUNGS[0].flops * Math.pow(RUNGS[3].flops / RUNGS[0].flops, s / 40);
+          const L = lawPredict(r, C);
+          const yv = yMode === 'excess' ? L - 1.2 : L;
+          dFit += (s === 0 ? 'M' : 'L') + `${xOfC(C).toFixed(1)},${yOfL(yv).toFixed(1)} `;
+        }
+        for (let s = 0; s <= 30; s++) {
+          const C = RUNGS[3].flops * Math.pow(RUNGS[4].flops / RUNGS[3].flops, s / 30);
+          const L = lawPredict(r, C);
+          const yv = yMode === 'excess' ? L - 1.2 : L;
+          dExt += (s === 0 ? 'M' : 'L') + `${xOfC(C).toFixed(1)},${yOfL(yv).toFixed(1)} `;
+        }
+        el('path', { d: dFit, fill: 'none', stroke: r.color, 'stroke-width': 2.1 }, g);
+        el('path', { d: dExt, fill: 'none', stroke: r.color, 'stroke-width': 2.1, 'stroke-dasharray': '5 3.5' }, g);
+
+        const predVal = yMode === 'excess' ? r.pred - 1.2 : r.pred;
+        drawMarker(g, 'diamond', xOfC(RUNGS[4].flops), yOfL(predVal), 5, '#fff', r.color, 1.8);
+
+        if (showSeeds) {
+          RUNGS.forEach((rg, i) => {
+            const cx = xOfC(rg.flops);
+            r.seeds[i].forEach((sv, si) => {
+              const yv = yMode === 'excess' ? sv - 1.2 : sv;
+              el('circle', { cx: cx + (si - 1) * 4, cy: yOfL(yv), r: 2.3, fill: r.color, opacity: 0.65 }, g);
+            });
+          });
+        }
+
+        RUNGS.forEach((rg, i) => {
+          const cx = xOfC(rg.flops);
+          const mv = yMode === 'excess' ? r.means[i] - 1.2 : r.means[i];
+          const cy = yOfL(mv);
+          drawMarker(g, r.marker, cx, cy, 4.5, r.color);
+          const hit = el('circle', { cx, cy, r: 9.5, fill: 'transparent' }, g);
+          tip.bind(hit, () => {
+            const pred = lawPredict(r, rg.flops);
+            const err = Math.abs(r.means[i] - pred);
+            return `
+              <b style="color:${r.color};">${r.label} &middot; ${rg.name} (${rg.role})</b>
+              <div class="nt-row"><span class="nt-k">Mean Loss</span><span>${r.means[i].toFixed(6)} &plusmn; ${r.sds[i].toFixed(4)}</span></div>
+              <div class="nt-row"><span class="nt-k">Law ${rg.role === 'holdout' ? 'Pred' : 'Fit'}</span><span>${pred.toFixed(6)} (err ${err.toFixed(4)})</span></div>
+              <div class="nt-row"><span class="nt-k">Seeds 10/11/12</span><span>${r.seeds[i].map(v => v.toFixed(4)).join(', ')}</span></div>
+              <div class="nt-sub">FLOPs: ${fmtSci(rg.flops)} &middot; B=${r.batch[i]} &middot; LR=${r.lr[i].toFixed(5)}</div>
+            `;
+          });
+        });
+      });
+
+      // ----- RIGHT PANEL: Paired Loss Differences -----
+      const rx0 = 472, rx1 = 742, ryTop = 34, ryBot = 264;
+      const isVsMuon = diffBase === 'muon';
+      el('text', { x: rx0, y: 17, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: isVsMuon ? 'Loss Reduction vs Muon (↑ better)' : 'Loss Difference vs MuonW (↓ better)' }, svg);
+
+      const dMin = isVsMuon ? 0 : -0.024;
+      const dMax = isVsMuon ? 0.048 : 0.036;
+      const yOfD = v => ryBot - ((v - dMin) / (dMax - dMin)) * (ryBot - ryTop);
+      const dTicks = isVsMuon ? [0, 0.01, 0.02, 0.03, 0.04] : [-0.02, -0.01, 0, 0.01, 0.02, 0.03];
+
+      const groupW = (rx1 - rx0) / 5;
+      el('rect', { x: rx0 + 4 * groupW, y: ryTop, width: groupW, height: ryBot - ryTop, fill: '#F3F6FB', rx: 4 }, svg);
+
+      dTicks.forEach(tk => {
+        const yy = yOfD(tk);
+        el('line', { x1: rx0, y1: yy, x2: rx1, y2: yy, stroke: tk === 0 ? '#9AA0A6' : '#E8EAED', 'stroke-width': tk === 0 ? 1.2 : 1 }, svg);
+        el('text', { x: rx0 - 7, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10, fill: '#5F6368', text: (tk > 0 && !isVsMuon ? '+' : '') + tk.toFixed(2) }, svg);
+      });
+
+      if (isVsMuon) {
+        RUNGS.forEach((rg, i) => {
+          const cx = rx0 + (i + 0.5) * groupW;
+          el('text', { x: cx, y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, 'font-weight': i === 4 ? 700 : 500, fill: i === 4 ? '#202124' : '#5F6368', text: rg.name }, svg);
+
+          ['muonw', 'muonc'].forEach((k, bi) => {
+            const r = RECIPES[k];
+            const diffs = r.seeds[i].map((v, si) => RECIPES.muon.seeds[i][si] - v);
+            const meanD = diffs.reduce((a, b) => a + b, 0) / 3;
+            const sdD = Math.sqrt(diffs.reduce((s, v) => s + (v - meanD) ** 2, 0) / 2);
+            const bw = 18;
+            const bx = cx + (bi === 0 ? -bw - 1.5 : 1.5);
+            const yTopBar = yOfD(meanD);
+            const op = focusRec && focusRec !== k ? 0.16 : 1;
+            const bar = el('rect', { x: bx, y: yTopBar, width: bw, height: yOfD(0) - yTopBar, rx: 3, fill: r.color, opacity: op }, svg);
+            el('line', { x1: bx + bw / 2, y1: yOfD(meanD + sdD), x2: bx + bw / 2, y2: yOfD(Math.max(0, meanD - sdD)), stroke: '#202124', 'stroke-width': 1.1, opacity: op }, svg);
+            el('text', { x: bx + bw / 2, y: yOfD(meanD + sdD) - 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 8.2, 'font-weight': 700, fill: r.color, opacity: op, text: meanD.toFixed(3) }, svg);
+
+            const mult = Math.pow((r.means[i] - 1.2) / (RECIPES.muon.means[i] - 1.2), 1 / RECIPES.muon.alpha);
+            tip.bind(bar, () => `
+              <b style="color:${r.color};">${r.label} vs Muon &middot; ${rg.name}</b>
+              <div class="nt-row"><span class="nt-k">Loss Reduction</span><span>&minus;${meanD.toFixed(4)} &plusmn; ${sdD.toFixed(4)}</span></div>
+              <div class="nt-row"><span class="nt-k">Compute Multiplier</span><span>${mult.toFixed(2)}&times; (${((1 - 1 / mult) * 100).toFixed(1)}% saved)</span></div>
+              <div class="nt-sub">Paired across seeds 10, 11, 12 at identical FLOPs.</div>
+            `);
+          });
+        });
+        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'd2048 gain: MuonW 1.22× · MuonC 1.33× compute' }, svg);
+      } else {
+        const xOfI = i => rx0 + (i + 0.5) * groupW;
+        RUNGS.forEach((rg, i) => {
+          el('text', { x: xOfI(i), y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, 'font-weight': i === 4 ? 700 : 500, fill: i === 4 ? '#202124' : '#5F6368', text: rg.name }, svg);
+        });
+        RECIPE_KEYS.forEach(k => {
+          const r = RECIPES[k];
+          const op = focusRec && focusRec !== k ? 0.16 : 1;
+          const g = el('g', { opacity: op }, svg);
+          const pts = RUNGS.map((_, i) => {
+            const diffs = r.seeds[i].map((v, si) => v - RECIPES.muonw.seeds[i][si]);
+            const m = diffs.reduce((a, b) => a + b, 0) / 3;
+            const sd = Math.sqrt(diffs.reduce((s, v) => s + (v - m) ** 2, 0) / 2);
+            return { x: xOfI(i), y: yOfD(m), m, sd };
+          });
+          el('polyline', { points: pts.slice(0, 4).map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: r.color, 'stroke-width': 2.2 }, g);
+          el('line', { x1: pts[3].x, y1: pts[3].y, x2: pts[4].x, y2: pts[4].y, stroke: r.color, 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, g);
+          pts.forEach((p, i) => {
+            if (p.sd > 0) {
+              el('line', { x1: p.x, y1: yOfD(p.m + p.sd), x2: p.x, y2: yOfD(p.m - p.sd), stroke: r.color, 'stroke-width': 1.3 }, g);
+            }
+            drawMarker(g, r.marker, p.x, p.y, 4.4, r.color);
+            const hit = el('circle', { cx: p.x, cy: p.y, r: 10, fill: 'transparent' }, g);
+            tip.bind(hit, () => `
+              <b style="color:${r.color};">${r.label} &minus; MuonW &middot; ${RUNGS[i].name}</b>
+              <div class="nt-row"><span class="nt-k">Paired Diff</span><span>${p.m >= 0 ? '+' : ''}${p.m.toFixed(4)} &plusmn; ${p.sd.toFixed(4)}</span></div>
+              <div class="nt-sub">Negative = lower validation loss than MuonW.</div>
+            `);
+          });
+          if (k === 'muonc') {
+            el('text', { x: pts[4].x, y: pts[4].y + 18, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10.5, 'font-weight': 700, fill: r.color, text: '−0.0092' }, g);
+          }
+        });
+        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Zero seed overlap across all five widths' }, svg);
+      }
+    }
+
+    document.getElementById('fig3-yaxis').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-y]');
+      if (!b) return;
+      yMode = b.dataset.y;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    document.getElementById('fig3-diff').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-base]');
+      if (!b) return;
+      diffBase = b.dataset.base;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    document.getElementById('fig3-seeds').addEventListener('click', (e) => {
+      showSeeds = !showSeeds;
+      e.currentTarget.classList.toggle('on', showSeeds);
+      draw();
+    });
+
+    buildLegend();
+    draw();
+  })();
+
+  /* ================= FIGURE 4: MUONC SCHEDULE & 4x4 HEATMAP ================= */
+  (function initFig4() {
+    const figEl = document.getElementById('fig-muonc-mech');
+    const wrap = document.getElementById('fig4-svg-wrap');
+    const tip = makeTip(figEl);
+
+    const W = 760, H = 278;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+
+    const lx0 = 56, lx1 = 382, lyTop = 38, lyBot = 228;
+    el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Per-Step Weight Shrinkage Across Training' }, svg);
+
+    const lrFrac = p => p < 0.01 ? Math.max(0.05, p / 0.01) : 1 - 0.95 * ((p - 0.01) / 0.99);
+    const shMuonW = p => 0.1 * 0.0019167 * lrFrac(p) * 1e4;
+    const shMuonC = p => 0.4 * 0.0016226 * Math.pow(lrFrac(p), 2) * 1e4;
+    const yMax = 7.2;
+    const xOfP = p => lx0 + p * (lx1 - lx0);
+    const yOfS = v => lyBot - (v / yMax) * (lyBot - lyTop);
+
+    [0, 2, 4, 6].forEach(tk => {
+      const yy = yOfS(tk);
+      el('line', { x1: lx0, y1: yy, x2: lx1, y2: yy, stroke: '#E8EAED' }, svg);
+      el('text', { x: lx0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: tk + 'e-4' }, svg);
+    });
+    [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+      el('text', { x: xOfP(p), y: lyBot + 17, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: Math.round(p * 100) + '%' }, svg);
+    });
+    el('text', { x: (lx0 + lx1) / 2, y: lyBot + 35, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Training progress (d2048 schedule · hover to scrub)' }, svg);
+
+    let dC = '', dW = '';
+    for (let i = 0; i <= 100; i++) {
+      const p = i / 100;
+      dC += (i === 0 ? 'M' : 'L') + `${xOfP(p).toFixed(1)},${yOfS(shMuonC(p)).toFixed(1)} `;
+      dW += (i === 0 ? 'M' : 'L') + `${xOfP(p).toFixed(1)},${yOfS(shMuonW(p)).toFixed(1)} `;
+    }
+    el('path', { d: dC, fill: 'none', stroke: '#008171', 'stroke-width': 2.5 }, svg);
+    el('path', { d: dW, fill: 'none', stroke: '#C15814', 'stroke-width': 2.3 }, svg);
+    el('line', { x1: lx0, y1: yOfS(0), x2: lx1, y2: yOfS(0), stroke: '#365BBC', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, svg);
+
+    el('text', { x: xOfP(0.22), y: yOfS(shMuonC(0.22)) - 12, 'font-family': SANS, 'font-size': 11.5, 'font-weight': 700, fill: '#008171', text: 'MuonC (∝ lr²)' }, svg);
+    el('text', { x: xOfP(0.08), y: yOfS(shMuonW(0.08)) + 18, 'font-family': SANS, 'font-size': 11.5, 'font-weight': 700, fill: '#C15814', text: 'MuonW (∝ lr)' }, svg);
+    el('text', { x: xOfP(0.98), y: yOfS(1.45), 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10.5, 'font-weight': 600, fill: '#008171', text: '20× gentler at 5% floor' }, svg);
+    el('text', { x: xOfP(0.98), y: yOfS(0) - 6, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10, 'font-weight': 600, fill: '#365BBC', text: 'Muon (0)' }, svg);
+
+    const scrubLine = el('line', { x1: lx0, y1: lyTop, x2: lx0, y2: lyBot, stroke: '#202124', 'stroke-width': 1, 'stroke-dasharray': '3 2', opacity: 0 }, svg);
+    const dotC = el('circle', { cx: lx0, cy: lyBot, r: 4.5, fill: '#008171', stroke: '#fff', 'stroke-width': 1.5, opacity: 0 }, svg);
+    const dotW = el('circle', { cx: lx0, cy: lyBot, r: 4.5, fill: '#C15814', stroke: '#fff', 'stroke-width': 1.5, opacity: 0 }, svg);
+    const scrubOverlay = el('rect', { x: lx0, y: lyTop, width: lx1 - lx0, height: lyBot - lyTop, fill: 'transparent', style: 'cursor:crosshair;' }, svg);
+
+    scrubOverlay.addEventListener('mousemove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const sx = ((ev.clientX - rect.left) / rect.width) * W;
+      const p = Math.max(0, Math.min(1, (sx - lx0) / (lx1 - lx0)));
+      const x = xOfP(p);
+      const sc = shMuonC(p), sw = shMuonW(p);
+      scrubLine.setAttribute('x1', x); scrubLine.setAttribute('x2', x); scrubLine.setAttribute('opacity', 0.6);
+      dotC.setAttribute('cx', x); dotC.setAttribute('cy', yOfS(sc)); dotC.setAttribute('opacity', 1);
+      dotW.setAttribute('cx', x); dotW.setAttribute('cy', yOfS(sw)); dotW.setAttribute('opacity', 1);
+      tip.showAt(ev, `
+        <b>Progress: ${(p * 100).toFixed(0)}% (lr/lr<sub>max</sub> = ${lrFrac(p).toFixed(2)})</b>
+        <div class="nt-row"><span class="nt-k" style="color:#008171;">MuonC shrink</span><span>${sc.toFixed(2)}&times;10⁻⁴ / step</span></div>
+        <div class="nt-row"><span class="nt-k" style="color:#C15814;">MuonW shrink</span><span>${sw.toFixed(2)}&times;10⁻⁴ / step</span></div>
+        <div class="nt-row"><span class="nt-k">Ratio C / W</span><span>${(sc / sw).toFixed(2)}&times;</span></div>
+      `);
+    });
+    scrubOverlay.addEventListener('mouseleave', () => {
+      scrubLine.setAttribute('opacity', 0);
+      dotC.setAttribute('opacity', 0);
+      dotW.setAttribute('opacity', 0);
+      tip.hide();
+    });
+
+    const hx0 = 468, hy0 = 56, cw = 64, ch = 42;
+    el('text', { x: hx0 - 20, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'd512 Pilot Grid: MuonC WD × AdamC WD' }, svg);
+    el('text', { x: hx0 + 2 * cw, y: 38, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 600, fill: '#5F6368', text: 'AdamC Weight Decay (Embeddings & Head)' }, svg);
+
+    const bestNll = 3.742528, worstNll = 3.795107;
+    function heatColor(nll) {
+      const t = Math.max(0, Math.min(1, (nll - bestNll) / (worstNll - bestNll)));
+      const stops = [
+        [0,   [0, 129, 113]],
+        [0.3, [144, 213, 202]],
+        [0.65,[249, 231, 212]],
+        [1.0, [217, 108, 56]]
+      ];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const [t0, c0] = stops[i], [t1, c1] = stops[i + 1];
+        if (t <= t1) {
+          const u = (t - t0) / (t1 - t0);
+          const rgb = c0.map((v, j) => Math.round(v + u * (c1[j] - v)));
+          return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        }
+      }
+      return '#D96C38';
+    }
+
+    DECAY_GRID_AXES.forEach((a, ci) => {
+      el('text', { x: hx0 + ci * cw + cw / 2, y: hy0 - 5, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 11, 'font-weight': 600, fill: '#202124', text: a.toFixed(2) }, svg);
+    });
+    DECAY_GRID_AXES.forEach((m, ri) => {
+      el('text', { x: hx0 - 9, y: hy0 + ri * ch + ch / 2 + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 11, 'font-weight': 600, fill: '#202124', text: m.toFixed(2) }, svg);
+    });
+    el('text', { x: hx0 - 44, y: hy0 + 2 * ch, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 600, fill: '#5F6368', transform: `rotate(-90 ${hx0 - 44} ${hy0 + 2 * ch})`, text: 'MuonC WD (Blocks)' }, svg);
+
+    DECAY_GRID.forEach((row, ri) => {
+      row.forEach((cell, ci) => {
+        const x = hx0 + ci * cw, y = hy0 + ri * ch;
+        const isBest = ri === 3 && ci === 0;
+        const t = (cell.nll - bestNll) / (worstNll - bestNll);
+        const textCol = (t < 0.16 || t > 0.85) ? '#FFFFFF' : '#202124';
+        const g = el('g', {}, svg);
+        el('rect', {
+          x: x + 2, y: y + 2, width: cw - 4, height: ch - 4, rx: 5,
+          fill: heatColor(cell.nll),
+          stroke: isBest ? '#202124' : '#fff', 'stroke-width': isBest ? 2.2 : 1
+        }, g);
+        el('text', { x: x + cw / 2, y: y + ch / 2 + 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 11, 'font-weight': isBest ? 700 : 500, fill: textCol, text: cell.nll.toFixed(4) }, g);
+        if (isBest) {
+          el('text', { x: hx0 + 2, y: hy0 + 4 * ch + 16, 'text-anchor': 'start', 'font-family': SANS, 'font-size': 10.5, 'font-weight': 700, fill: '#008171', text: '★ Selected (0.4 / 0.05)' }, svg);
+        }
+        tip.bind(g, () => `
+          <b>MuonC WD ${DECAY_GRID_AXES[ri].toFixed(2)} &times; AdamC WD ${DECAY_GRID_AXES[ci].toFixed(2)}</b>
+          <div class="nt-row"><span class="nt-k">Tuning Loss</span><span>${cell.nll.toFixed(6)} &plusmn; ${cell.sd.toFixed(4)}</span></div>
+          <div class="nt-row"><span class="nt-k">&Delta; vs Best</span><span>+${(cell.nll - bestNll).toFixed(4)}</span></div>
+          <div class="nt-row"><span class="nt-k">Best Peak LR</span><span>${cell.lr.toFixed(6)}</span></div>
+          <div class="nt-sub">d512, B24, 7-point LR profile &times; 2 seeds (14 runs/cell).</div>
+        `);
+      });
+    });
+    el('text', { x: hx0 + 4 * cw - 2, y: hy0 + 4 * ch + 16, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: '0.0526 loss range' }, svg);
+  })();
+
+  /* ================= FIGURE 5: GATED ATTENTION ABLATION ================= */
+  (function initFig5() {
+    const figEl = document.getElementById('fig-gated-pos');
+    const wrap = document.getElementById('fig5-svg-wrap');
+    const tip = makeTip(figEl);
+    let tab = 'positions';
+    let metric = 'sparsity';
+
+    function draw() {
+      wrap.innerHTML = '';
+      const metricBtns = document.getElementById('fig5-metric');
+      metricBtns.style.display = tab === 'positions' ? 'inline-flex' : 'none';
+
+      if (tab === 'positions') {
+        const W = 760, H = 352;
+        const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+
+        const rowH = 32, yStart = 70;
+        const lx0 = 136, lx1 = 398;
+        const rx0 = 508, rx1 = 716;
+
+        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Loss Reduction vs Dense (↑ better)' }, svg);
+        el('rect', { x: lx0, y: 28, width: 11, height: 8, rx: 2, fill: '#2A9D8F' }, svg);
+        el('text', { x: lx0 + 15, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'd512 (0.36B tok)' }, svg);
+        el('rect', { x: lx0 + 115, y: 28, width: 11, height: 8, rx: 2, fill: '#D9531E' }, svg);
+        el('text', { x: lx0 + 130, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'd768 (1.07B tok)' }, svg);
+
+        const mConf = {
+          sparsity: { title: 'd768 Post-SDPA Sparsity (%)', max: 25, ref: DENSE_DIAG.sparsity, fmt: v => v.toFixed(1) + '%', note: 'Dense = 3.6%' },
+          mact:     { title: 'd768 Max Activation (lower = better)', max: 1700, ref: DENSE_DIAG.mact, fmt: v => String(v), note: 'Dense = 1085' },
+          sink:     { title: 'd768 Token-0 Sink Mass (F-Attn)', max: 0.024, ref: DENSE_DIAG.sink, fmt: v => v.toFixed(4), note: 'Dense = 0.0099' }
+        }[metric];
+        el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: mConf.title }, svg);
+        el('text', { x: rx0, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: `Dotted line: ${mConf.note}` }, svg);
+
+        const xL = v => lx0 + (v / 0.045) * (lx1 - lx0);
+        const xR = v => rx0 + (v / mConf.max) * (rx1 - rx0);
+
+        el('rect', { x: 6, y: yStart - 22, width: W - 12, height: 2 * rowH + 26, rx: 7, fill: '#FFF6F2', stroke: '#FCD5C5' }, svg);
+        el('text', { x: lx0, y: yStart - 8, 'text-anchor': 'start', 'font-family': SANS, 'font-size': 10.2, 'font-weight': 700, fill: '#D9531E', text: '↑ ONLY G1 PRE-W_O GAINS GROW AT SCALE (d512 → d768)' }, svg);
+
+        [0, 0.01, 0.02, 0.03, 0.04].forEach(tk => {
+          const xx = xL(tk);
+          el('line', { x1: xx, y1: yStart, x2: xx, y2: yStart + GATED_POS.length * rowH, stroke: '#E8EAED' }, svg);
+          el('text', { x: xx, y: yStart + GATED_POS.length * rowH + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, fill: '#5F6368', text: tk.toFixed(2) }, svg);
+        });
+
+        const refX = xR(mConf.ref);
+        el('line', { x1: refX, y1: yStart, x2: refX, y2: yStart + GATED_POS.length * rowH, stroke: '#202124', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, svg);
+
+        const rowGroups = [];
+        GATED_POS.forEach((p, i) => {
+          const y = yStart + i * rowH;
+          const g = el('g', { style: 'transition:opacity .12s ease;' }, svg);
+          rowGroups.push(g);
+
+          el('text', { x: lx0 - 10, y: y + 18, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 12, 'font-weight': i === 0 ? 700 : 500, fill: i === 0 ? '#D9531E' : '#202124', text: p.short }, g);
+
+          el('rect', { x: lx0, y: y + 5, width: Math.max(2, xL(p.d512) - lx0), height: 9.5, rx: 2, fill: '#2A9D8F' }, g);
+          el('rect', { x: lx0, y: y + 16, width: Math.max(2, xL(p.d768) - lx0), height: 9.5, rx: 2, fill: '#D9531E' }, g);
+          const diff = p.d768 - p.d512;
+          const arrowCol = diff > 0 ? '#008171' : '#5F6368';
+          el('text', { x: xL(Math.max(p.d512, p.d768)) + 6, y: y + 20, 'font-family': MONO, 'font-size': 9.8, 'font-weight': 700, fill: arrowCol, text: `${p.d768.toFixed(4)} (${diff > 0 ? '+' : ''}${diff.toFixed(4)})` }, g);
+
+          const val = p[metric];
+          const rCol = p.grows ? '#D9531E' : (metric === 'mact' && val > 800 ? '#365BBC' : '#2A9D8F');
+          el('rect', { x: rx0, y: y + 8, width: Math.max(2, xR(val) - rx0), height: 14, rx: 3, fill: rCol }, g);
+          el('text', { x: xR(val) + 6, y: y + 19, 'font-family': MONO, 'font-size': 10.5, 'font-weight': 600, fill: '#202124', text: mConf.fmt(val) }, g);
+
+          const hit = el('rect', { x: 6, y, width: W - 12, height: rowH, fill: 'transparent' }, g);
+          hit.addEventListener('mouseenter', () => rowGroups.forEach((rg, j) => rg.setAttribute('opacity', j === i ? 1 : 0.38)));
+          hit.addEventListener('mouseleave', () => rowGroups.forEach(rg => rg.setAttribute('opacity', 1)));
+          tip.bind(hit, () => `
+            <b style="color:${p.grows ? '#D9531E' : '#202124'};">${p.name} (${p.flop} block FLOPs)</b>
+            <div class="nt-row"><span class="nt-k">Formula</span><span>${p.formula}</span></div>
+            <div class="nt-row"><span class="nt-k">d512 &rarr; d768 &Delta; Loss</span><span>&minus;${p.d512.toFixed(4)} &rarr; &minus;${p.d768.toFixed(4)}</span></div>
+            <div class="nt-row"><span class="nt-k">Sparsity / M-Act</span><span>${p.sparsity}% / ${p.mact}</span></div>
+            <div class="nt-row"><span class="nt-k">Token-0 Sink / Mean</span><span>${p.sink.toFixed(4)} / ${p.gmean.toFixed(3)}</span></div>
+          `);
+        });
+      } else {
+        const W = 760, H = 310;
+        const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+        const yStart = 42, rowH = 31;
+        const xMin = -0.032, xMax = 0.020;
+        const bx0 = 175, bx1 = 678;
+        const xOf = v => bx0 + ((v - xMin) / (xMax - xMin)) * (bx1 - bx0);
+        const zeroX = xOf(0);
+
+        el('text', { x: 14, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Mechanism & Initialization Controls at d512 (Δ Loss vs Dense; negative = better)' }, svg);
+        el('text', { x: xOf(-0.016), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: '← Better than Dense' }, svg);
+        el('text', { x: xOf(0.010), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D93025', text: 'Worse than Dense →' }, svg);
+
+        [-0.03, -0.02, -0.01, 0, 0.01, 0.015].forEach(tk => {
+          const xx = xOf(tk);
+          el('line', { x1: xx, y1: yStart, x2: xx, y2: yStart + GATED_CONTROLS.length * rowH, stroke: tk === 0 ? '#202124' : '#E8EAED', 'stroke-width': tk === 0 ? 1.4 : 1 }, svg);
+          el('text', { x: xx, y: yStart + GATED_CONTROLS.length * rowH + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, fill: '#5F6368', text: (tk > 0 ? '+' : '') + tk.toFixed(2) }, svg);
+        });
+
+        GATED_CONTROLS.forEach((c, i) => {
+          const y = yStart + i * rowH;
+          const g = el('g', {}, svg);
+          const col = c.delta < 0 ? '#008171' : '#D93025';
+          el('text', { x: bx0 - 10, y: y + 18, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 12, 'font-weight': i === 0 ? 700 : 500, fill: '#202124', text: c.name }, g);
+          const xStart = Math.min(zeroX, xOf(c.delta));
+          const w = Math.abs(xOf(c.delta) - zeroX);
+          el('rect', { x: xStart, y: y + 7, width: Math.max(3, w), height: 15, rx: 3, fill: col }, g);
+          const lblX = c.delta < 0 ? xStart - 6 : xStart + w + 6;
+          el('text', { x: lblX, y: y + 18, 'text-anchor': c.delta < 0 ? 'end' : 'start', 'font-family': MONO, 'font-size': 10.2, 'font-weight': 700, fill: col, text: (c.delta > 0 ? '+' : '') + c.delta.toFixed(4) }, g);
+          el('text', { x: bx1 + 8, y: y + 18, 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: c.flop }, g);
+
+          const hit = el('rect', { x: 8, y, width: W - 16, height: rowH, fill: 'transparent' }, g);
+          tip.bind(hit, () => `
+            <b style="color:${col};">${c.name} (${c.flop} FLOPs)</b>
+            <div class="nt-row"><span class="nt-k">d512 &Delta; Loss</span><span>${c.delta > 0 ? '+' : ''}${c.delta.toFixed(4)}</span></div>
+            ${c.d768 !== null ? `<div class="nt-row"><span class="nt-k">d768 &Delta; Loss</span><span>${c.d768.toFixed(4)}</span></div>` : ''}
+            <div class="nt-sub">${c.note}</div>
+          `);
+        });
+      }
+    }
+
+    document.getElementById('fig5-tab').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-tab]');
+      if (!b) return;
+      tab = b.dataset.tab;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    document.getElementById('fig5-metric').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-m]');
+      if (!b) return;
+      metric = b.dataset.m;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    draw();
+  })();
+
+  /* ================= FIGURE 6: GATED ATTENTION SCALING LADDER ================= */
+  (function initFig6() {
+    const figEl = document.getElementById('fig-gated-ladder');
+    const wrap = document.getElementById('fig6-svg-wrap');
+    const tip = makeTip(figEl);
+    let xMode = 'flops';
+    let rMode = 'eg';
+
+    function draw() {
+      wrap.innerHTML = '';
+      const W = 760, H = 295;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+
+      const lx0 = 54, lx1 = 412, lyTop = 36, lyBot = 248;
+      el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: xMode === 'flops' ? 'Compute Scaling (Exact Gate FLOPs Charged)' : 'Parameter Scaling (Active Block Params)' }, svg);
+
+      const xMin = xMode === 'flops' ? 9e16 : 15;
+      const xMax = xMode === 'flops' ? 5.5e19 : 660;
+      const xOf = v => lx0 + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * (lx1 - lx0);
+      const yMin = 2.78, yMax = 4.02;
+      const yOf = v => lyBot - ((Math.log10(v) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin))) * (lyBot - lyTop);
+
+      el('rect', { x: lx0 + 8, y: lyBot - 48, width: 186, height: 40, rx: 6, fill: 'rgba(255,255,255,0.92)', stroke: '#E8EAED' }, svg);
+      el('circle', { cx: lx0 + 20, cy: lyBot - 34, r: 4, fill: '#365BBC' }, svg);
+      el('text', { x: lx0 + 30, y: lyBot - 30, 'font-family': SANS, 'font-size': 11.2, 'font-weight': 600, fill: '#365BBC', text: 'Dense (α = −0.0857)' }, svg);
+      drawMarker(svg, 'diamond', lx0 + 20, lyBot - 17, 4.4, '#D9531E');
+      el('text', { x: lx0 + 30, y: lyBot - 13, 'font-family': SANS, 'font-size': 11.2, 'font-weight': 600, fill: '#D9531E', text: 'Gated G1 2σ (α = −0.0855)' }, svg);
+
+      const px0 = xOf(xMode === 'flops' ? 1.9e19 : 350);
+      el('rect', { x: px0, y: lyTop, width: lx1 - px0, height: lyBot - lyTop, fill: '#F3F6FB', rx: 4 }, svg);
+      el('text', { x: (px0 + lx1) / 2, y: lyTop + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.5, 'font-weight': 700, fill: '#0B57D0', text: 'd1536 PRED' }, svg);
+
+      [2.8, 3.0, 3.2, 3.5, 3.9].forEach(tk => {
+        const yy = yOf(tk);
+        el('line', { x1: lx0, y1: yy, x2: lx1, y2: yy, stroke: '#E8EAED' }, svg);
+        el('text', { x: lx0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: tk.toFixed(1) }, svg);
+      });
+
+      const dPts = GATED_LADDER.map(r => ({ x: xOf(xMode === 'flops' ? r.denseC : r.denseP), y: yOf(r.denseNLL), r }));
+      const gPts = GATED_LADDER.map(r => ({ x: xOf(xMode === 'flops' ? r.gatedC : r.gatedP), y: yOf(r.gatedNLL), r }));
+
+      el('polyline', { points: dPts.slice(0, 4).map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#365BBC', 'stroke-width': 2.1 }, svg);
+      el('line', { x1: dPts[3].x, y1: dPts[3].y, x2: dPts[4].x, y2: dPts[4].y, stroke: '#365BBC', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, svg);
+      el('polyline', { points: gPts.slice(0, 4).map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#D9531E', 'stroke-width': 2.3 }, svg);
+      el('line', { x1: gPts[3].x, y1: gPts[3].y, x2: gPts[4].x, y2: gPts[4].y, stroke: '#D9531E', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, svg);
+
+      GATED_LADDER.forEach((rg, i) => {
+        const dp = dPts[i], gp = gPts[i];
+        const isPred = rg.role === 'pred';
+        drawMarker(svg, 'circle', dp.x, dp.y, 4.3, isPred ? '#fff' : '#365BBC', '#365BBC', 1.7);
+        drawMarker(svg, 'diamond', gp.x, gp.y, 4.8, isPred ? '#fff' : '#D9531E', '#D9531E', 1.8);
+        el('text', { x: gp.x, y: lyBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': isPred ? 700 : 500, fill: '#5F6368', text: rg.name }, svg);
+
+        const hit = el('circle', { cx: gp.x, cy: gp.y, r: 12, fill: 'transparent' }, svg);
+        tip.bind(hit, () => `
+          <b style="color:#D9531E;">${rg.name} ${isPred ? '(Frozen Prediction)' : '(Seeds 10–12)'}</b>
+          <div class="nt-row"><span class="nt-k">Gated G1 (2σ)</span><span>${rg.gatedNLL.toFixed(4)}${rg.sd ? ' &plusmn; ' + rg.sd.toFixed(4) : ''}</span></div>
+          <div class="nt-row"><span class="nt-k">Dense Baseline</span><span>${rg.denseNLL.toFixed(4)}${rg.denseObs ? ' (obs ' + rg.denseObs + ')' : ''}</span></div>
+          <div class="nt-row"><span class="nt-k">Raw / Iso-FLOP &Delta;</span><span>${rg.rawD.toFixed(4)} / ${rg.isoD.toFixed(4)}</span></div>
+          <div class="nt-row"><span class="nt-k">Net FLOP Savings</span><span>${rg.eg}% (${rg.mult}&times;) after ${rg.flopDelta}</span></div>
+        `);
+      });
+      el('text', { x: (lx0 + lx1) / 2, y: lyBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: xMode === 'flops' ? 'Training FLOPs (log scale)' : 'Active Block Parameters (M, log scale)' }, svg);
+
+      const rx0 = 468, rx1 = 742, ryTop = 36, ryBot = 248;
+      if (rMode === 'eg') {
+        el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Net Matched-Loss FLOP Savings (%)' }, svg);
+        const yMaxR = 20;
+        const yOfR = v => ryBot - (v / yMaxR) * (ryBot - ryTop);
+        [0, 5, 10, 15, 20].forEach(tk => {
+          const yy = yOfR(tk);
+          el('line', { x1: rx0, y1: yy, x2: rx1, y2: yy, stroke: '#E8EAED' }, svg);
+          el('text', { x: rx0 - 7, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: tk + '%' }, svg);
+        });
+        const gw = (rx1 - rx0) / 5;
+        GATED_LADDER.forEach((rg, i) => {
+          const cx = rx0 + (i + 0.5) * gw;
+          const bw = 30;
+          const isPred = rg.role === 'pred';
+          const top = yOfR(rg.eg);
+          const bar = el('rect', {
+            x: cx - bw / 2, y: top, width: bw, height: ryBot - top, rx: 4,
+            fill: isPred ? '#FFF6F2' : '#D9531E',
+            stroke: '#D9531E', 'stroke-width': isPred ? 1.8 : 0, 'stroke-dasharray': isPred ? '4 3' : ''
+          }, svg);
+          el('text', { x: cx, y: top - 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10.5, 'font-weight': 700, fill: '#D9531E', text: rg.eg.toFixed(1) + '%' }, svg);
+          el('text', { x: cx, y: top - 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 9.5, fill: '#5F6368', text: `(${rg.mult}×)` }, svg);
+          el('text', { x: cx, y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': isPred ? 700 : 500, fill: '#5F6368', text: isPred ? 'd1536*' : rg.name }, svg);
+
+          tip.bind(bar, () => `
+            <b style="color:#D9531E;">${rg.name} Net Compute Gain</b>
+            <div class="nt-row"><span class="nt-k">FLOPs Saved</span><span>${rg.eg}% (${rg.mult}&times; multiplier)</span></div>
+            <div class="nt-row"><span class="nt-k">Gate Overhead</span><span>${rg.flopDelta} FLOPs already deducted</span></div>
+            <div class="nt-row"><span class="nt-k">Iso-FLOP &Delta; Loss</span><span>${rg.isoD.toFixed(4)}</span></div>
+          `);
+        });
+        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Consistent 12.6%–15.7% net FLOP reduction' }, svg);
+      } else {
+        el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Learned Sparsity Rises with Scale (%)' }, svg);
+        const yMaxR = 60;
+        const yOfR = v => ryBot - (v / yMaxR) * (ryBot - ryTop);
+        [0, 15, 30, 45, 60].forEach(tk => {
+          const yy = yOfR(tk);
+          el('line', { x1: rx0, y1: yy, x2: rx1, y2: yy, stroke: '#E8EAED' }, svg);
+          el('text', { x: rx0 - 7, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: tk + '%' }, svg);
+        });
+        const fit4 = GATED_LADDER.slice(0, 4);
+        const xOf4 = i => rx0 + 28 + (i / 3) * (rx1 - rx0 - 56);
+        const ptsG = fit4.map((r, i) => ({ x: xOf4(i), y: yOfR(r.gateLt01), v: r.gateLt01, r }));
+        const ptsS = fit4.map((r, i) => ({ x: xOf4(i), y: yOfR(r.postSparsity), v: r.postSparsity, r }));
+        el('polyline', { points: ptsG.map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#D9531E', 'stroke-width': 2.4 }, svg);
+        el('polyline', { points: ptsS.map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#008171', 'stroke-width': 2.4 }, svg);
+        el('text', { x: ptsG[3].x - 2, y: ptsG[3].y - 12, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D9531E', text: 'Gate < 0.1' }, svg);
+        el('text', { x: ptsS[3].x - 2, y: ptsS[3].y - 12, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: 'Post-SDPA |y| < 1e-2' }, svg);
+
+        fit4.forEach((rg, i) => {
+          el('text', { x: xOf4(i), y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: rg.name }, svg);
+          drawMarker(svg, 'circle', ptsG[i].x, ptsG[i].y, 4.5, '#D9531E');
+          drawMarker(svg, 'square', ptsS[i].x, ptsS[i].y, 4.2, '#008171');
+          el('text', { x: ptsG[i].x, y: ptsG[i].y + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, 'font-weight': 600, fill: '#D9531E', text: rg.gateLt01 + '%' }, svg);
+          el('text', { x: ptsS[i].x, y: ptsS[i].y + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, 'font-weight': 600, fill: '#008171', text: rg.postSparsity + '%' }, svg);
+          const hit = el('circle', { cx: ptsG[i].x, cy: ptsG[i].y, r: 14, fill: 'transparent' }, svg);
+          tip.bind(hit, () => `
+            <b>${rg.name} Learned Sparsity</b>
+            <div class="nt-row"><span class="nt-k">Gate &lt; 0.1</span><span>${rg.gateLt01}%</span></div>
+            <div class="nt-row"><span class="nt-k">Post-SDPA |y| &lt; 1e-2</span><span>${rg.postSparsity}%</span></div>
+            <div class="nt-sub">Larger models gate away even more redundant attention channels.</div>
+          `);
+        });
+        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Dense post-SDPA sparsity stays flat at 3.6%' }, svg);
+      }
+    }
+
+    document.getElementById('fig6-x').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-x]');
+      if (!b) return;
+      xMode = b.dataset.x;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    document.getElementById('fig6-right').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-r]');
+      if (!b) return;
+      rMode = b.dataset.r;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw();
+    });
+    draw();
+  })();
+
+  /* ================= TOC SCROLLSPY & COPY BUTTONS ================= */
+  const tocLinks = Array.from(document.querySelectorAll('.ar-toc a'));
+  const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function updateSpy() {
+    const y = window.scrollY + 110;
+    let active = sections[0];
+    for (const s of sections) {
+      if (s.offsetTop <= y) active = s;
+    }
+    tocLinks.forEach(a => a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id));
+  }
+  window.addEventListener('scroll', updateSpy, { passive: true });
+  updateSpy();
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const elTarget = document.getElementById(btn.dataset.copy);
+      if (!elTarget) return;
+      navigator.clipboard.writeText(elTarget.textContent).then(() => {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1500);
+      });
+    });
+  });
+})();
+</script>
+
+<!-- Default Statcounter code for Zhanpeng Zhou https://zzp1012.github.io/ -->
+<script type="text/javascript">
+  var sc_project=13364208;
+  var sc_invisible=1;
+  var sc_security="8e86d1f5";
+</script>
+<script type="text/javascript" src="https://www.statcounter.com/counter/counter.js" async></script>
+<noscript><div class="statcounter" hidden><a title="Web Analytics" href="https://statcounter.com/" target="_blank"><img class="statcounter" src="https://c.statcounter.com/13364208/0/8e86d1f5/1/" alt="Web Analytics" referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
+</body>
+</html>
