@@ -256,6 +256,18 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink-3);
   margin-top: 3px;
 }
+.ar-findings li > div > span a {
+  font-weight: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  display: inline;
+  color: var(--ink);
+  border-bottom: 1px solid var(--link-line);
+}
+.ar-findings li > div > span a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
 
 /* Main Editorial Prose */
 .ar-main { padding-top: 4px; }
@@ -793,13 +805,13 @@ input[type="range"] {
     <li>
       <div>
         <a href="#muonc">Reproduces frontier optimizer scaling on a single node</a>
-        <span>On matched compute up to d2048 (20.1B tokens), NanoLadder recovers the industrial weight-decay ranking MuonC &gt; MuonW &gt; Muon (&minus;0.0325 loss / 1.33&times; compute over Muon; &minus;0.0092 / 1.08&times; over MuonW), aligning with open technical reports from Moonshot AI (Moonlight, Kimi K2), Thinking Machines Lab (Inkling), and Stanford Marin.</span>
+        <span>On matched compute up to d2048 (20.1B tokens), NanoLadder produces the weight-decay ranking MuonC &gt; MuonW &gt; Muon (&minus;0.0325 loss / 1.33&times; compute over Muon; &minus;0.0092 / 1.08&times; over MuonW), aligning with open technical reports from Moonshot AI (Moonlight, Kimi K2), Thinking Machines Lab (Inkling), and Stanford Marin.</span>
       </div>
     </li>
     <li>
       <div>
         <a href="#gated">Reproduces frontier architecture scaling at academic cost</a>
-        <span>Across 526 controlled runs, NanoLadder reproduces the core conclusions of Qwen's NeurIPS 2025 Best Paper (Gated Attention, adopted in Qwen3-Next): G1 Pre-W<sub>O</sub> (2&sigma;) is the only gate position whose gain grows with scale, saving 12.6%&ndash;15.7% net FLOPs while slashing attention sinks 4.5&times; and max activations 4.8&times;.</span>
+        <span>Across 526 controlled runs, NanoLadder reproduces the core conclusions of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) is the only gate position whose gain grows with scale, saving 12.6%&ndash;15.7% net FLOPs.</span>
       </div>
     </li>
     <li>
@@ -1105,11 +1117,11 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 4: CASE STUDY II ==================== -->
 <section id="gated">
   <h2>4. Case Study II: Gated Attention</h2>
-  <p>To verify that NanoLadder also captures architectural breakthroughs, we ran <strong>526 controlled runs</strong> on NanoLadder's AdamW + QK-Norm baseline (<a href="https://github.com/zzp1012/nanoladder/tree/gated-attention" target="_blank" rel="noopener"><code>gated-attention</code></a>), testing the NeurIPS 2025 Best Paper, <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in Qwen3-Next).</p>
+  <p>To verify that NanoLadder also captures architectural breakthroughs, we ran <strong>526 controlled runs</strong> on NanoLadder's AdamW + QK-Norm baseline (<a href="https://github.com/zzp1012/nanoladder/tree/gated-attention" target="_blank" rel="noopener"><code>gated-attention</code></a>), testing <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>).</p>
   <ul>
     <li><strong>Only G1 Pre-W<sub>O</sub> grows with scale:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) strengthens from &minus;0.0337 to &minus;0.0403 loss going from d512 to d768. Every other position (Q, K, V, Post-W<sub>O</sub>, and even 3&times;-cost Q+K+V) shrinks at d768.</li>
     <li><strong>Unit-gain 2&sigma; init nearly doubles the win:</strong> Zero-initializing <span class="math">W<sub>g</sub></span> with <span class="math">2&sigma;(XW<sub>g</sub>)</span> preserves exact Dense equivalence (1.0) at step 0 instead of 0.5&times; damping, lifting the d768 gain from &minus;0.0261 to &minus;0.0403 at zero cost.</li>
-    <li><strong>Sparsity eliminates sinks and massive activations:</strong> G1 (2&sigma;) drives post-SDPA sparsity from 3.6% to 17.2%, cuts token-0 attention sink mass <strong>4.5&times;</strong> (0.0099 &rarr; 0.0022), and drops max hidden activations <strong>4.8&times;</strong> (1085 &rarr; 225). Bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) erases the entire benefit (+0.0043 worse than Dense).</li>
+    <li><strong>Sparsity eliminates attention sinks:</strong> G1 (2&sigma;) drives post-SDPA sparsity from 3.6% to 17.2% and cuts token-0 attention sink mass <strong>4.5&times;</strong> (0.0099 &rarr; 0.0022). Bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) erases the entire benefit (+0.0043 worse than Dense).</li>
   </ul>
 
   <!-- INTERACTIVE FIGURE 6 -->
@@ -1124,14 +1136,13 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           </div>
           <div class="seg" id="fig5-metric">
             <button type="button" class="on" data-m="sparsity">Sparsity %</button>
-            <button type="button" data-m="mact">Max Act</button>
             <button type="button" data-m="sink">Token-0 Sink</button>
           </div>
         </div>
       </div>
       <div class="fig-svg-wrap" id="fig5-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 6.</strong> <em>Positions:</em> G1 Pre-W<sub>O</sub> is the sole placement that strengthens from d512 to d768 while pairing high post-SDPA sparsity with 4.8&times; lower max activations. <em>Controls:</em> Zero-extra-FLOP iso-param G1 (2&sigma;) retains a flat &minus;0.024 loss gain, whereas removing near-zero sparsity (NS-sigmoid) turns the gain negative.</figcaption>
+    <figcaption><strong>Figure 6.</strong> <em>Positions:</em> G1 Pre-W<sub>O</sub> is the sole placement that strengthens from d512 to d768 while pairing high post-SDPA sparsity with 4.5&times; lower token-0 attention sinks. <em>Controls:</em> Zero-extra-FLOP iso-param G1 (2&sigma;) retains a flat &minus;0.024 loss gain, whereas removing near-zero sparsity (NS-sigmoid) turns the gain negative.</figcaption>
   </figure>
 
   <p>Across the Stage-2 scaling ladder (270 runs in total: 126 HP-calibration runs on seeds 0&ndash;1, 132 validation runs on seeds 2&ndash;4 passing 4/4 gates, and 12 reporting runs across d512&ndash;d1280 spanning 107&times; compute), G1 (2&sigma;) matches the Dense compute exponent (&minus;0.08545 vs &minus;0.08566) and shifts the Pareto frontier down by <strong>12.6%&ndash;15.7% net FLOPs</strong> (1.14&times;&ndash;1.19&times; efficiency) even after charging exact gate FLOPs (+2.8% to +6.0%), while learned gate sparsity (gate &lt; 0.1) climbs steadily from 32.6% to 46.0%.</p>
@@ -1161,10 +1172,8 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 5: ACKNOWLEDGEMENTS ==================== -->
 <section id="acknowledgements">
   <h2>5. Acknowledgements</h2>
-  <ul>
-    <li><strong>AI Research Agents:</strong> NanoLadder is compact by design so both humans and autonomous research agents can drive it; calibration audits, orchestration, and ladder engineering were built alongside Codex and Grok Build.</li>
-    <li><strong>Open-Source Foundations:</strong> Thank you to Andrej Karpathy (<a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>), Stanford CRFM &amp; Open Athena (<a href="https://marin.community/" target="_blank" rel="noopener">Marin</a>), Keller Jordan (<a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Muon</a> &amp; <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a>), Moonshot AI (<em>Moonlight</em> &amp; <em>Kimi K2</em>), Aaron Defazio (<em>Corrected Weight Decay / AdamC</em>), Thinking Machines Lab (<em>Inkling</em>), and the Qwen Team (<em>Gated Attention</em>).</li>
-  </ul>
+  <p><strong>AI Research Agents:</strong> NanoLadder is compact by design so both humans and autonomous research agents can drive it; calibration audits, orchestration, and ladder engineering were built alongside Codex and Grok Build.</p>
+  <p><strong>Open-Source Foundations:</strong> Thank you to Andrej Karpathy (<a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>), Stanford CRFM &amp; Open Athena (<a href="https://marin.community/" target="_blank" rel="noopener">Marin</a>), Keller Jordan (<a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Muon</a> &amp; <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a>), Moonshot AI (<em>Moonlight</em> &amp; <em>Kimi K2</em>), Aaron Defazio (<em>Corrected Weight Decay / AdamC</em>), Thinking Machines Lab (<em>Inkling</em>), and the Qwen Team (<em>Gated Attention</em>).</p>
 </section>
 
 <!-- ==================== REFERENCES & CITATION ==================== -->
@@ -1179,6 +1188,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     <li>Marin Community / Stanford CRFM (2025&ndash;2026). <em>Marin: Open-Source Foundation Model Framework &amp; Scaling Ladders</em>. <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">github.com/marin-community/marin</a>.</li>
     <li>Thinking Machines Lab (2026). <em>Inkling</em> technical release (hybrid Muon/Adam with lr&sup2;-coupled weight decay). <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">thinkingmachines.ai</a>.</li>
     <li>Shoeybi, M., Patwary, M., Puri, R., LeGresley, P., Casper, J., &amp; Catanzaro, B. (2019). <em>Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</em>. <a href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener">arXiv:1909.08053</a> &middot; <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener">github.com/NVIDIA/Megatron-LM</a>.</li>
+    <li>Qwen Team (2025). <em>Qwen3-Next: Towards Ultimate Training &amp; Inference Efficiency</em>. <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">qwen.ai/blog?id=qwen3-next</a>.</li>
   </ol>
 
   <h3>Citation</h3>
@@ -2351,7 +2361,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 
         const mConf = {
           sparsity: { title: 'd768 Post-SDPA Sparsity (%)', max: 25, ref: DENSE_DIAG.sparsity, fmt: v => v.toFixed(1) + '%', note: 'Dense = 3.6%' },
-          mact:     { title: 'd768 Max Activation (lower = better)', max: 1700, ref: DENSE_DIAG.mact, fmt: v => String(v), note: 'Dense = 1085' },
           sink:     { title: 'd768 Token-0 Sink Mass (F-Attn)', max: 0.024, ref: DENSE_DIAG.sink, fmt: v => v.toFixed(4), note: 'Dense = 0.0099' }
         }[metric];
         el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: mConf.title }, svg);
@@ -2387,7 +2396,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           el('text', { x: xL(Math.max(p.d512, p.d768)) + 6, y: y + 20, 'font-family': MONO, 'font-size': 9.8, 'font-weight': 700, fill: arrowCol, text: `${p.d768.toFixed(4)} (${diff > 0 ? '+' : ''}${diff.toFixed(4)})` }, g);
 
           const val = p[metric];
-          const rCol = p.grows ? '#D9531E' : (metric === 'mact' && val > 800 ? '#365BBC' : '#2A9D8F');
+          const rCol = p.grows ? '#D9531E' : '#2A9D8F';
           el('rect', { x: rx0, y: y + 8, width: Math.max(2, xR(val) - rx0), height: 14, rx: 3, fill: rCol }, g);
           el('text', { x: xR(val) + 6, y: y + 19, 'font-family': MONO, 'font-size': 10.5, 'font-weight': 600, fill: '#202124', text: mConf.fmt(val) }, g);
 
@@ -2398,7 +2407,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
             <b style="color:${p.grows ? '#D9531E' : '#202124'};">${p.name} (${p.flop} block FLOPs)</b>
             <div class="nt-row"><span class="nt-k">Formula</span><span>${p.formula}</span></div>
             <div class="nt-row"><span class="nt-k">d512 &rarr; d768 &Delta; Loss</span><span>&minus;${p.d512.toFixed(4)} &rarr; &minus;${p.d768.toFixed(4)}</span></div>
-            <div class="nt-row"><span class="nt-k">Sparsity / M-Act</span><span>${p.sparsity}% / ${p.mact}</span></div>
+            <div class="nt-row"><span class="nt-k">Post-SDPA Sparsity</span><span>${p.sparsity}%</span></div>
             <div class="nt-row"><span class="nt-k">Token-0 Sink / Mean</span><span>${p.sink.toFixed(4)} / ${p.gmean.toFixed(3)}</span></div>
           `);
         });
