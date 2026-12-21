@@ -787,7 +787,8 @@ input[type="range"] {
     <li><a href="#setup">2. Setup</a></li>
     <li><a href="#muonc">3. Case Study I: MuonC</a></li>
     <li><a href="#gated">4. Case Study II: Gated Attention</a></li>
-    <li><a href="#acknowledgements">5. Acknowledgements</a></li>
+    <li><a href="#cost">5. Minimal Compute Cost</a></li>
+    <li><a href="#acknowledgements">6. Acknowledgements</a></li>
     <li><a href="#refs">References</a></li>
   </ol>
 </nav>
@@ -1169,9 +1170,16 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   </figure>
 </section>
 
-<!-- ==================== SECTION 5: ACKNOWLEDGEMENTS ==================== -->
+<!-- ==================== SECTION 5: MINIMAL COMPUTE COST ==================== -->
+<section id="cost">
+  <h2>5. Minimal Compute Cost</h2>
+  <p>NanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which already ruled out six of seven gate positions in Case Study II.</p>
+  <p>This minimal cost lets AI research agents iterate over new architectures quickly. With a 404-line <code>train.py</code> and fixed rung configs, an agent on one 8-GPU node can screen dozens of designs per day at d512 and d768, run a 3-hour 4-rung curve on winners, and reserve the d2048 holdout (138.7 GPU-hours per seed) for final candidates. Hyperparameter re-calibration at d512 and d768 is needed only when a design shifts optimal learning rates or batch sizes.</p>
+</section>
+
+<!-- ==================== SECTION 6: ACKNOWLEDGEMENTS ==================== -->
 <section id="acknowledgements">
-  <h2>5. Acknowledgements</h2>
+  <h2>6. Acknowledgements</h2>
   <p><strong>AI Research Agents:</strong> NanoLadder is compact by design so both humans and autonomous research agents can drive it; calibration audits, orchestration, and ladder engineering were built alongside Codex and Grok Build.</p>
   <p><strong>Open-Source Foundations:</strong> Thank you to Andrej Karpathy (<a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>), Stanford CRFM &amp; Open Athena (<a href="https://marin.community/" target="_blank" rel="noopener">Marin</a>), Keller Jordan (<a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Muon</a> &amp; <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a>), Moonshot AI (<em>Moonlight</em> &amp; <em>Kimi K2</em>), Aaron Defazio (<em>Corrected Weight Decay / AdamC</em>), Thinking Machines Lab (<em>Inkling</em>), and the Qwen Team (<em>Gated Attention</em>).</p>
 </section>
