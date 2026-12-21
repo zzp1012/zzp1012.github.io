@@ -13,11 +13,10 @@
 <meta property="og:title" content="NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research">
 <meta property="og:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
 <meta property="og:url" content="https://zzp1012.github.io/blogs/nanoladder.html">
-<meta property="article:published_time" content="2026-12-20">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:site" content="@zhanpeng_zhou">
+<meta name="twitter:creator" content="@zhanpeng_zhou">
 <meta name="twitter:title" content="NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research">
-<meta name="twitter:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. MuonC weight decay and Gated Attention case studies.">
+<meta name="twitter:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,7 +32,6 @@
   --rule-2: #E8EAED;
   --accent: #1A73E8;
   --accent-hover: #1967D2;
-  --accent-soft: rgba(26, 115, 232, 0.08);
   --link-line: rgba(26, 115, 232, 0.35);
   --pill: #D3E3FD;
   --pill-2: #C2D7FB;
@@ -45,9 +43,9 @@
   --muonc: #008171;
   --gated: #D9531E;
   --teal: #2A9D8F;
-  --holdout-bg: #F3F6FB;
   --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-math: Georgia, 'Times New Roman', serif;
   --gutter: clamp(18px, 4vw, 48px);
 }
 
@@ -169,7 +167,7 @@ a { color: inherit; text-decoration: none; }
 .ar-link-pill:hover { background: var(--pill); color: var(--pill-ink); }
 .ar-link-pill svg { width: 14px; height: 14px; flex: none; }
 
-/* Sticky Contents Bar */
+/* Sticky Contents Bar (top-level sections only) */
 .ar-toc {
   position: sticky;
   top: 0;
@@ -306,12 +304,19 @@ a { color: inherit; text-decoration: none; }
 }
 code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.85em;
   background: var(--paper-3);
-  padding: 1.5px 5px;
+  padding: 1px 5px;
   border-radius: 4px;
   color: var(--ink);
 }
+.math {
+  font-family: var(--font-math);
+  font-style: italic;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.math .op { font-style: normal; }
 
 /* Callout / Insight box */
 .ar-callout {
@@ -383,7 +388,6 @@ code {
   font-size: 13px;
 }
 .ar-table td.num, .ar-table th.num { text-align: right; font-family: var(--font-mono); font-size: 13px; }
-.ar-table tr.hl td { background: #F5F9FF; font-weight: 600; }
 .ar-table tr.best td { background: #F0FAF8; }
 .tag-dot {
   display: inline-block;
@@ -396,35 +400,29 @@ code {
 
 /* Interactive Figures (.poster) */
 figure.poster {
-  margin: 26px 0 34px;
+  margin: 24px 0 32px;
   position: relative;
 }
 .fig-card {
   border: 1px solid var(--rule-2);
   border-radius: 10px;
   background: #FFFFFF;
-  padding: 18px 20px 16px;
-  box-shadow: 0 1px 3px rgba(32, 33, 36, 0.04);
+  padding: 16px 18px 14px;
 }
 .fig-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 8px 14px;
   margin-bottom: 12px;
 }
 .fig-title {
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.25;
   margin: 0;
-}
-.fig-sub {
-  font-size: 13px;
-  color: var(--ink-3);
-  margin: 3px 0 0;
 }
 .fig-controls {
   display: flex;
@@ -560,7 +558,7 @@ figure.poster figcaption strong { color: var(--ink-2); }
 /* Figure 1 rung inspector */
 .rung-inspector {
   margin-top: 12px;
-  padding: 13px 15px;
+  padding: 12px 14px;
   border-radius: 8px;
   background: var(--paper-2);
   border: 1px solid var(--rule-2);
@@ -569,7 +567,7 @@ figure.poster figcaption strong { color: var(--ink-2); }
   gap: 10px 14px;
 }
 .ri-cell .ri-k {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -577,7 +575,7 @@ figure.poster figcaption strong { color: var(--ink-2); }
 }
 .ri-cell .ri-v {
   font-family: var(--font-mono);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink);
   margin-top: 2px;
@@ -588,31 +586,30 @@ figure.poster figcaption strong { color: var(--ink-2); }
   margin-top: 1px;
 }
 .code-strip {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .code-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 6px;
   background: #fff;
   border: 1px solid var(--rule-2);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-2);
 }
 
 /* Figure 2 interactive calculator */
 .calc-box {
-  margin-top: 14px;
-  padding: 14px 16px;
+  margin-top: 12px;
+  padding: 13px 15px;
   border-radius: 8px;
   background: var(--paper-2);
   border: 1px solid var(--rule-2);
@@ -663,65 +660,12 @@ input[type="range"] {
 .calc-metric .cm-v { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 3px; }
 .calc-metric .cm-s { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
 
-/* References */
-.refs-list {
-  padding-left: 20px;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-.refs-list li { margin-bottom: 8px; }
-
-.ar-footer {
-  margin-top: 56px;
-  padding-top: 20px;
-  border-top: 1px solid var(--rule-2);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 13.5px;
-  color: var(--ink-3);
-}
-
-/* Accuracy headline cards */
-.acc-strip {
-  margin-bottom: 14px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.acc-kpi {
-  background: var(--paper-2);
-  border: 1px solid var(--rule-2);
-  border-radius: 8px;
-  padding: 10px 12px;
-}
-.acc-kpi .ak-k {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-3);
-}
-.acc-kpi .ak-v {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-top: 2px;
-}
-.acc-kpi .ak-s {
-  font-size: 12px;
-  color: var(--ink-3);
-  margin-top: 2px;
-  line-height: 1.35;
-}
+/* Pipeline cards (Section 2.2) */
 .pipe-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  margin: 16px 0 22px;
+  margin: 14px 0 20px;
 }
 .pipe-step {
   border: 1px solid var(--rule-2);
@@ -749,8 +693,8 @@ input[type="range"] {
   line-height: 1.25;
 }
 .pipe-step .ps-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--accent);
   margin-top: 2px;
 }
@@ -761,10 +705,30 @@ input[type="range"] {
   margin-top: 6px;
 }
 
+/* References */
+.refs-list {
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.refs-list li { margin-bottom: 8px; }
+
+.ar-footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
 @media (max-width: 720px) {
   .rung-inspector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calc-grid { grid-template-columns: 1fr; }
-  .acc-strip { grid-template-columns: 1fr; }
   .pipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fig-card { padding: 14px 12px 12px; }
 }
@@ -806,12 +770,11 @@ input[type="range"] {
   </div>
 </header>
 
-<!-- ==================== STICKY TOC ==================== -->
+<!-- ==================== STICKY TOC (TOP-LEVEL ONLY) ==================== -->
 <nav class="ar-toc" aria-label="Contents">
   <ol>
     <li><a href="#motivation" class="active">1. Motivation</a></li>
-    <li><a href="#setup">2. Setup &amp; Pipeline</a></li>
-    <li><a href="#accuracy">2.2 Ladder Accuracy</a></li>
+    <li><a href="#setup">2. Setup</a></li>
     <li><a href="#muonc">3. Case Study I: MuonC</a></li>
     <li><a href="#gated">4. Case Study II: Gated Attention</a></li>
     <li><a href="#acknowledgements">5. Acknowledgements</a></li>
@@ -826,25 +789,25 @@ input[type="range"] {
     <li>
       <div>
         <a href="#setup">Single-file simplicity, 11.9&times; extrapolation</a>
-        <span>Built on nanoGPT (<code>train.py</code> is 404 lines; only PyTorch + NumPy). Fitting four small rungs (<code>d512&ndash;d1280</code>) predicts the unseen 1.2B <code>d2048</code> holdout within <code>0.0019&ndash;0.0102</code> validation loss.</span>
+        <span>Built on nanoGPT (<code>train.py</code> is 404 lines; only PyTorch + NumPy). Fitting four small rungs (d512&ndash;d1280) predicts the unseen 1.2B d2048 holdout within 0.0019&ndash;0.0102 validation loss.</span>
       </div>
     </li>
     <li>
       <div>
         <a href="#muonc">Weight decay ranks cleanly across every scale: MuonC &gt; MuonW &gt; Muon</a>
-        <span>At <code>d2048</code> (20.1B tokens), corrected weight decay (<code>MuonC</code>) lowers loss by <code>0.0325</code> (1.33&times; compute) over <code>Muon</code> and by <code>0.0092</code> (1.08&times;) over <code>MuonW</code>, matching frontier open-lab choices.</span>
+        <span>At d2048 (20.1B tokens), corrected weight decay (MuonC) lowers loss by 0.0325 (1.33&times; compute) over Muon and by 0.0092 (1.08&times;) over MuonW.</span>
       </div>
     </li>
     <li>
       <div>
         <a href="#gated">Gated Attention (G1 Pre-W<sub>O</sub>, 2&sigma;) saves 12.6%&ndash;15.7% net FLOPs</a>
-        <span>Across 526 runs, <code>G1</code> is the only gate position whose gain grows with scale (<code>&minus;0.0337 &rarr; &minus;0.0403</code> loss), slashing attention sinks 4.5&times; and max activations 4.8&times;.</span>
+        <span>Across 526 runs, G1 is the only gate position whose gain grows with scale (&minus;0.0337 &rarr; &minus;0.0403 loss), slashing attention sinks 4.5&times; and max activations 4.8&times;.</span>
       </div>
     </li>
     <li>
       <div>
         <a href="#setup">Re-fitting hyperparameter laws is essential</a>
-        <span>Muon's <code>(batch, LR)</code> law does not transfer directly to <code>MuonW</code>: running near Muon's settings costs <code>+0.0221</code> loss at <code>d1280</code>. Re-fitting each recipe's law keeps validation regret below <code>0.0036</code> on <code>MuonW</code> and <code>0.0008</code> on <code>MuonC</code>.</span>
+        <span>Muon's (batch, LR) law does not transfer directly to MuonW: running near Muon's settings costs +0.0221 loss at d1280. Re-fitting each recipe's law keeps validation regret below 0.0036 on MuonW and 0.0008 on MuonC.</span>
       </div>
     </li>
   </ol>
@@ -863,10 +826,7 @@ input[type="range"] {
   <figure class="poster" id="fig-ladder">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">The NanoLadder Protocol &amp; Five-Rung Architecture</div>
-          <div class="fig-sub">Click or hover any rung to inspect its model size, token budget, FLOPs, and measured Muon / MuonW / MuonC validation losses</div>
-        </div>
+        <div class="fig-title">NanoLadder Five-Rung Overview</div>
         <div class="fig-controls">
           <div class="seg" id="fig1-mode">
             <button type="button" class="on" data-mode="flops">Compute (FLOPs)</button>
@@ -878,25 +838,26 @@ input[type="range"] {
       <div class="fig-svg-wrap" id="fig1-svg-wrap"></div>
       <div class="rung-inspector" id="fig1-inspector"></div>
       <div class="code-strip">
-        <span>Minimal footprint:</span>
-        <span class="code-chip">train.py &middot; 404 lines</span>
-        <span class="code-chip">scripts/ladder.py &middot; 117 lines</span>
-        <span class="code-chip">fit_loss.py &middot; 67 lines</span>
-        <span class="code-chip">deps &middot; PyTorch + NumPy</span>
+        <span class="code-chip">train.py · 404L</span>
+        <span class="code-chip">scripts/ladder.py · 117L</span>
+        <span class="code-chip">fit_loss.py · 67L</span>
+        <span class="code-chip">PyTorch + NumPy</span>
       </div>
     </div>
-    <figcaption><strong>Figure 1.</strong> NanoLadder trains four fitting widths (<code>d512&ndash;d1280</code>, 104&times; compute span) and tests an unseen <code>d2048</code> holdout at <strong>11.90&times;</strong> the compute of <code>d1280</code> (1,243&times; total span). Click any rung bar above to inspect its configuration and three-seed validation loss.</figcaption>
+    <figcaption><strong>Figure 1.</strong> Four fitting widths (d512&ndash;d1280, 104&times; compute span) and an unseen d2048 holdout at <strong>11.90&times;</strong> the compute of d1280 (1,243&times; total span).</figcaption>
   </figure>
 </section>
 
 <!-- ==================== SECTION 2: SETUP ==================== -->
 <section id="setup">
   <h2>2. Setup</h2>
+
+  <h3 id="usage">2.1 Usage</h3>
   <p>The <a href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">release branch</a> keeps the whole pipeline compact: <code>train.py</code> (404 lines), <code>scripts/ladder.py</code> (117 lines), five JSON rung configs, and <code>research/fit_loss.py</code> (67 lines).</p>
   <ul>
-    <li><strong>Architecture &amp; data:</strong> Pre-RMSNorm GPT with RoPE, QK-Norm, ReLU&sup2; MLP, untied head (<code>head_dim=128</code>), and <code>4,096</code>-token sequences on <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a> with zero token repetition.</li>
-    <li><strong>Separate seeds for tuning and testing:</strong> We use seeds <code>0&ndash;1</code> to tune hyperparameters, seeds <code>2&ndash;4</code> to verify the fitted laws, and reserved seeds <code>10&ndash;12</code> only for final reporting on a separate validation split (offset 50M).</li>
-    <li><strong>Pre-registered holdout:</strong> Fit <code>L(C) = 1.2 + A &middot; (C / C<sub>*</sub>)<sup>&alpha;</sup></code> on <code>d512&ndash;d1280</code>, freeze the <code>d2048</code> prediction, and only then train <code>d2048</code> (<strong>11.90&times;</strong> the compute of <code>d1280</code>).</li>
+    <li><strong>Architecture &amp; data:</strong> Pre-RMSNorm GPT with RoPE, QK-Norm, ReLU&sup2; MLP, untied head (head dimension 128), and 4,096-token sequences on <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a> with zero token repetition.</li>
+    <li><strong>Separate seeds for tuning and testing:</strong> We use seeds 0&ndash;1 to tune hyperparameters, seeds 2&ndash;4 to verify the fitted laws, and reserved seeds 10&ndash;12 only for final reporting on a separate validation split (offset 50M).</li>
+    <li><strong>Pre-registered holdout:</strong> Fit <span class="math">L(C) <span class="op">=</span> 1.2 <span class="op">+</span> A &middot; (C / C<sub>*</sub>)<sup>&alpha;</sup></span> on d512&ndash;d1280, freeze the d2048 prediction, and only then train d2048 (<strong>11.90&times;</strong> the compute of d1280).</li>
   </ul>
 
   <div class="code-wrap">
@@ -913,46 +874,43 @@ python scripts/ladder.py muonc --out runs/full
 python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   </div>
 
-  <h3 id="pipeline">2.1 Building the Scaling Law: The Minimal Pipeline</h3>
-  <p>Building a trustworthy scaling law from scratch takes four simple stages. Each stage uses separate seeds and locks its output before the next begins:</p>
+  <h3 id="pipeline">2.2 Building the Scaling Law</h3>
+  <p>Building a trustworthy scaling law from scratch takes four stages. Each stage uses separate seeds and locks its output before the next begins:</p>
 
   <div class="pipe-grid">
     <div class="pipe-step">
       <div class="ps-num">1</div>
-      <div class="ps-title">Calibrate at Small Scale</div>
+      <div class="ps-title">Calibrate Small</div>
       <div class="ps-meta">d512, d768 &middot; seeds 0&ndash;1</div>
-      <div class="ps-desc">Sweep batch sizes and LRs across 0.5&times; and 1.0&times; token budgets until every optimum sits strictly inside the grid.</div>
+      <div class="ps-desc">Sweep batch sizes and LRs across 0.5&times; and 1.0&times; budgets until every optimum sits inside the grid.</div>
     </div>
     <div class="pipe-step">
       <div class="ps-num">2</div>
       <div class="ps-title">Fit BS &amp; LR Laws</div>
       <div class="ps-meta">log-linear OLS</div>
-      <div class="ps-desc">Fit power laws for batch size B&#x302;(T, d) and peak LR(T, d, B). Round B&#x302; to a legal exact-budget divisor before evaluating LR.</div>
+      <div class="ps-desc">Fit power laws for batch size and peak LR. Round batch to a legal exact-budget divisor before evaluating LR.</div>
     </div>
     <div class="pipe-step">
       <div class="ps-num">3</div>
-      <div class="ps-title">Verify on Fresh Seeds</div>
+      <div class="ps-title">Verify Fresh Seeds</div>
       <div class="ps-meta">d512&ndash;d1280 &middot; seeds 2&ndash;4</div>
-      <div class="ps-desc">Check a local (batch, LR) grid around every predicted point, including unseen d1024 and d1280, and require low regret.</div>
+      <div class="ps-desc">Check a local (batch, LR) grid around each predicted point, including unseen d1024 and d1280.</div>
     </div>
     <div class="pipe-step">
       <div class="ps-num">4</div>
-      <div class="ps-title">Fit Loss &amp; Freeze Holdout</div>
+      <div class="ps-title">Fit Loss &amp; Holdout</div>
       <div class="ps-meta">seeds 10&ndash;12 &middot; 11.9&times; test</div>
-      <div class="ps-desc">Run 12 reporting runs on d512&ndash;d1280, fit L(C) = 1.2 + A(C/C<sub>*</sub>)<sup>&alpha;</sup>, freeze the d2048 forecast, then run d2048 once.</div>
+      <div class="ps-desc">Run 12 reporting runs on d512&ndash;d1280, fit the loss law, freeze the d2048 forecast, then run d2048 once.</div>
     </div>
   </div>
 
-  <p>A common pitfall in scaling studies is assuming <strong>hyperparameter laws transfer for free</strong>. Muon's <code>(batch, LR)</code> law does not transfer directly to <code>MuonW</code>. Adding weight decay shifts the optimal batch smaller and pushes the peak LR 22%&ndash;62% higher (at <code>d1280</code>, running <code>MuonW</code> near <code>Muon</code>'s settings loses <code>+0.0221</code> in validation loss). Re-fitting each recipe's own <code>(batch, LR)</code> law keeps validation regret below <code>0.0036</code> on <code>MuonW</code> and <code>0.0008</code> on <code>MuonC</code>.</p>
+  <p>A common pitfall in scaling studies is assuming <strong>hyperparameter laws transfer for free</strong>. Muon's (batch, LR) law does not transfer directly to MuonW. Adding weight decay shifts the optimal batch smaller and pushes peak LR 22%&ndash;62% higher (at d1280, running MuonW near Muon's settings loses +0.0221 in validation loss). Re-fitting each recipe's own (batch, LR) law keeps validation regret below 0.0036 on MuonW and 0.0008 on MuonC.</p>
 
   <!-- INTERACTIVE FIGURE 2 -->
   <figure class="poster" id="fig-hp">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">Empirical Hyperparameter Laws &amp; Live Scaling Calculator</div>
-          <div class="fig-sub">Hover or click points for exact values; use the calculator below to forecast batch, LR, and validation loss for any scale</div>
-        </div>
+        <div class="fig-title">Live Hyperparameter Laws</div>
         <div class="fig-controls">
           <div class="seg" id="fig2-view">
             <button type="button" class="on" data-view="laws">Applied LR &amp; Batch</button>
@@ -965,7 +923,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       <div class="calc-box">
         <div class="calc-top">
           <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-            <strong style="font-size:13.5px;margin-right:4px;">Interactive Law Calculator</strong>
+            <strong style="font-size:13.5px;margin-right:4px;">Law Calculator</strong>
             <span id="calc-presets" style="display:inline-flex;gap:4px;flex-wrap:wrap;">
               <button type="button" class="pill-toggle" data-d="512" data-t="361758720">d512</button>
               <button type="button" class="pill-toggle" data-d="1024" data-t="2894069760">d1024</button>
@@ -982,17 +940,17 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
         <div class="calc-grid">
           <div>
             <div class="slider-row">
-              <div class="slider-head"><span>Model Width <code>d</code> (depth scales smoothly)</span><span class="val" id="calc-d-val">2048</span></div>
+              <div class="slider-head"><span>Model Width <span class="math">d</span></span><span class="val" id="calc-d-val">2048</span></div>
               <input type="range" id="calc-d" min="512" max="4096" step="128" value="2048">
             </div>
             <div class="slider-row">
-              <div class="slider-head"><span>Training Tokens <code>T</code></span><span class="val" id="calc-t-val">20.1B</span></div>
+              <div class="slider-head"><span>Training Tokens <span class="math">T</span></span><span class="val" id="calc-t-val">20.1B</span></div>
               <input type="range" id="calc-t" min="0" max="100" step="1" value="82">
             </div>
           </div>
           <div class="calc-out">
             <div class="calc-metric">
-              <div class="cm-k">Pred Batch B</div>
+              <div class="cm-k">Pred Batch</div>
               <div class="cm-v" id="calc-b">240</div>
               <div class="cm-s" id="calc-b-tok">0.98M tok/step</div>
             </div>
@@ -1010,56 +968,36 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
         </div>
       </div>
     </div>
-    <figcaption><strong>Figure 2.</strong> Each recipe requires its own fitted laws: <code>B&#x302; = B<sub>0</sub>(T/10<sup>9</sup>)<sup>p</sup>(d/768)<sup>q</sup></code> and <code>LR = &eta;<sub>0</sub>(T/10<sup>9</sup>)<sup>a</sup>(d/768)<sup>b</sup>(B/64)<sup>c</sup></code>. Switch to <em>Validation Regret</em> to compare the re-fitted laws against running <code>MuonW</code> near <code>Muon</code>'s settings.</figcaption>
+    <figcaption><strong>Figure 2.</strong> Fitted laws <span class="math">B&#x302; <span class="op">=</span> B<sub>0</sub>(T/10<sup>9</sup>)<sup>p</sup>(d/768)<sup>q</sup></span> and <span class="math">LR <span class="op">=</span> &eta;<sub>0</sub>(T/10<sup>9</sup>)<sup>a</sup>(d/768)<sup>b</sup>(B/64)<sup>c</sup></span>. Switch to <em>Validation Regret</em> to compare re-fitted laws against running MuonW near Muon's settings.</figcaption>
   </figure>
 
-  <h3 id="accuracy">2.2 How Accurate Is the Current Ladder?</h3>
-  <p>Before comparing optimizers or architectures, we verified how accurately NanoLadder's three fitted laws (Batch Size, Learning Rate, and Loss) generalize to unseen widths and compute budgets:</p>
+  <h3 id="accuracy">2.3 Ladder Accuracy</h3>
+  <p>We checked how accurately all three fitted laws (Batch Size, Learning Rate, and Loss) generalize to unseen widths and the d2048 holdout:</p>
   <ul>
-    <li><strong>Batch-size law accuracy:</strong> Fitted only on <code>d512</code> and <code>d768</code>, the batch law predicts the <strong>exact</strong> optimal batch size on <strong>4/4</strong> widths for <code>MuonW</code> (<code>24, 48, 96, 128</code>) and <strong>3/4</strong> widths for <code>MuonC</code> (<code>64, 96, 128</code>), hitting <strong>4/4 exact matches</strong> on the extrapolated widths <code>d1024</code> and <code>d1280</code>.</li>
-    <li><strong>Learning-rate and joint HP accuracy:</strong> On fresh validation seeds (<code>2&ndash;4</code>), median calibration LR error is <code>13.6%&ndash;15.1%</code> (inside the optimal LR bracket on <code>22/25</code> MuonC profiles). Joint <code>(batch, LR)</code> regret across all four widths stays within <code>0.0007&ndash;0.0036</code> for <code>MuonW</code> and <code>0.0000&ndash;0.0008</code> for <code>MuonC</code>, matching the exact grid winner at both <code>d1024</code> and <code>d1280</code>.</li>
-    <li><strong>Loss-law prediction accuracy:</strong> Four-point fits track <code>d512&ndash;d1280</code> within <code>&plusmn;0.0016&ndash;0.0027</code> loss. On unseen holdouts, frozen predictions land within <strong>0.0002</strong> (<code>0.01%</code>) at <code>5.88&times;</code> compute (<code>Muon d1792</code>) and <strong>0.0019&ndash;0.0102</strong> (<code>0.07%&ndash;0.38%</code>) at <code>11.90&times;</code> compute (<code>d2048</code>).</li>
+    <li><strong>Batch-size law:</strong> Fitted only on d512 and d768, it predicts the <strong>exact</strong> best fresh-seed batch size on <strong>4/4</strong> widths for MuonW (24, 48, 96, 128) and <strong>3/4</strong> for MuonC (64, 96, 128), hitting <strong>4/4 exact matches</strong> on the extrapolated widths d1024 and d1280.</li>
+    <li><strong>Learning-rate and joint HP law:</strong> Median calibration LR error is 13.6%&ndash;15.1% (inside the optimal LR bracket on 22/25 MuonC profiles). On fresh validation seeds (2&ndash;4), joint (batch, LR) regret stays within 0.0007&ndash;0.0036 for MuonW and 0.0000&ndash;0.0008 for MuonC, hitting the exact grid winner at both d1024 and d1280.</li>
+    <li><strong>Loss-law predictions:</strong> Four-point fits track d512&ndash;d1280 within &plusmn;0.0016&ndash;0.0027 loss. At the unseen d2048 holdout (11.90&times; compute), frozen predictions land within <strong>0.0019&ndash;0.0102</strong> absolute loss (0.07%&ndash;0.38% relative error).</li>
   </ul>
 
-  <!-- INTERACTIVE FIGURE 3: LADDER ACCURACY -->
+  <!-- INTERACTIVE FIGURE 3: LADDER ACCURACY (MINIMALIST) -->
   <figure class="poster" id="fig-accuracy">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">Current Ladder Accuracy: Batch Law, LR Law &amp; Holdout Predictions</div>
-          <div class="fig-sub">Toggle left panel between Batch Match and Joint Regret; toggle right panel between Unseen Holdout Error and 4-Point Fit Residuals</div>
-        </div>
+        <div class="fig-title">Ladder Accuracy</div>
         <div class="fig-controls">
           <div class="seg" id="figAcc-left">
-            <button type="button" class="on" data-l="batch">Batch Law Match</button>
-            <button type="button" data-l="regret">Joint LR+BS Regret</button>
+            <button type="button" class="on" data-l="batch">Batch Match</button>
+            <button type="button" data-l="regret">Joint Regret</button>
           </div>
           <div class="seg" id="figAcc-right">
-            <button type="button" class="on" data-r="holdout">Holdout Error</button>
-            <button type="button" data-r="fitres">4-Point Residuals</button>
+            <button type="button" class="on" data-r="holdout">d2048 Error</button>
+            <button type="button" data-r="fitres">Fit Residuals</button>
           </div>
-        </div>
-      </div>
-      <div class="acc-strip">
-        <div class="acc-kpi">
-          <div class="ak-k">Batch Law (d1024 &amp; d1280)</div>
-          <div class="ak-v" style="color:var(--muonc);">4 / 4 exact</div>
-          <div class="ak-s">7/8 exact across MuonW &amp; MuonC (fitted on d512 &amp; d768 only)</div>
-        </div>
-        <div class="acc-kpi">
-          <div class="ak-k">Joint (LR, BS) Regret</div>
-          <div class="ak-v" style="color:var(--muonw);">0.0000 &ndash; 0.0036</div>
-          <div class="ak-s">MuonW &amp; MuonC on seeds 2&ndash;4 (0.0000 on MuonC d1024 &amp; d1280)</div>
-        </div>
-        <div class="acc-kpi">
-          <div class="ak-k">Unseen Holdout Loss Error</div>
-          <div class="ak-v" style="color:var(--muon);">0.0002 &ndash; 0.0102</div>
-          <div class="ak-s">0.01% to 0.38% relative error across 5.88&times; and 11.90&times; compute</div>
         </div>
       </div>
       <div class="fig-svg-wrap" id="figAcc-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 3.</strong> <em>Left:</em> Batch and LR laws fitted strictly on <code>d512</code> and <code>d768</code> accurately predict the optimal settings at extrapolated widths <code>d1024</code> and <code>d1280</code> on fresh seeds <code>2&ndash;4</code>. <em>Right:</em> Four-point loss laws predict unseen <code>5.88&times;</code> (<code>d1792</code>) and <code>11.90&times;</code> (<code>d2048</code>) holdouts well below the <code>0.05</code> acceptance limit.</figcaption>
+    <figcaption><strong>Figure 3.</strong> <em>Left:</em> Batch and LR laws fitted on d512 and d768 generalize cleanly to extrapolated widths d1024 and d1280 on fresh seeds 2&ndash;4. <em>Right:</em> Four-point loss laws predict the unseen d2048 holdout (11.90&times; compute) within 0.0019&ndash;0.0102 loss, well under the 0.05 acceptance limit.</figcaption>
   </figure>
 </section>
 
@@ -1069,22 +1007,19 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   <p>We tested three weight-decay recipes on the exact same Muon backbone and matched training FLOPs:</p>
   <ul>
     <li><strong style="color:var(--muon);">Muon (WD 0):</strong> Vanilla orthogonalized updates with zero weight decay.</li>
-    <li><strong style="color:var(--muonw);">MuonW (WD 0.1):</strong> Standard decoupled weight decay (<code>1 &minus; wd &middot; lr<sub>t</sub></code>), following Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>.</li>
-    <li><strong style="color:var(--muonc);">MuonC (WD 0.4 / AdamC 0.05):</strong> <em>Corrected weight decay</em> from Defazio (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">arXiv:2506.02285</a>), scaling normalized layers' decay by <code>lr<sub>t</sub> / lr<sub>max</sub></code> for a per-step shrink of <code>1 &minus; wd &middot; lr<sub>t</sub><sup>2</sup> / lr<sub>max</sub></code>, while keeping ordinary <code>1 &minus; 0.05 &middot; lr<sub>t</sub></code> on the unnormalized LM head.</li>
+    <li><strong style="color:var(--muonw);">MuonW (WD 0.1):</strong> Standard decoupled weight decay (<span class="math">1 <span class="op">&minus;</span> &lambda;&eta;<sub>t</sub></span>), following Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a>.</li>
+    <li><strong style="color:var(--muonc);">MuonC (WD 0.4 / AdamC 0.05):</strong> <em>Corrected weight decay</em> from Defazio (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">arXiv:2506.02285</a>), scaling normalized layers' decay by <span class="math">&eta;<sub>t</sub> / &eta;<sub>max</sub></span> for a per-step shrink of <span class="math">1 <span class="op">&minus;</span> &lambda;&eta;<sub>t</sub><sup>2</sup> / &eta;<sub>max</sub></span>, while keeping ordinary <span class="math">1 <span class="op">&minus;</span> 0.05&thinsp;&eta;<sub>t</sub></span> on the unnormalized LM head.</li>
   </ul>
 
   <div class="ar-callout">
-    <strong>Result:</strong> At every width and on every individual seed (<code>10, 11, 12</code>), <strong>MuonC &gt; MuonW &gt; Muon</strong>. At the unseen <code>d2048</code> holdout (1.21B params, 20.1B tokens), <code>MuonC</code> lowers loss by <strong>0.0325</strong> (<strong>1.33&times;</strong> compute, 24.5% FLOPs saved) over <code>Muon</code> and by <strong>0.0092</strong> (<strong>1.08&times;</strong>, 7.5% FLOPs saved) over <code>MuonW</code>.
+    <strong>Result:</strong> At every width and on every individual seed (10, 11, 12), <strong>MuonC &gt; MuonW &gt; Muon</strong>. At the unseen d2048 holdout (1.21B params, 20.1B tokens), MuonC lowers loss by <strong>0.0325</strong> (<strong>1.33&times;</strong> compute, 24.5% FLOPs saved) over Muon and by <strong>0.0092</strong> (<strong>1.08&times;</strong>, 7.5% FLOPs saved) over MuonW.
   </div>
 
-  <!-- INTERACTIVE FIGURE 3 -->
+  <!-- INTERACTIVE FIGURE 4 -->
   <figure class="poster" id="fig-muon">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">Muon, MuonW, and MuonC Scaling Laws &amp; d2048 Holdout</div>
-          <div class="fig-sub">Matched training FLOPs on FineWeb100B &middot; Click legend pills to isolate curves, or click any point to lock its tooltip</div>
-        </div>
+        <div class="fig-title">Muon, MuonW, and MuonC Scaling Laws</div>
         <div class="fig-controls">
           <div class="seg" id="fig3-yaxis">
             <button type="button" class="on" data-y="excess">Excess Loss (log-log)</button>
@@ -1100,25 +1035,22 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       <div class="legend-row" id="fig3-legend"></div>
       <div class="fig-svg-wrap" id="fig3-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 4.</strong> <em>Left:</em> Four-point power-law fits (solid, <code>d512&ndash;d1280</code>) extrapolated 11.90&times; in compute (dashed) to the <code>d2048</code> holdout (shaded). Hollow diamonds mark predictions frozen before training <code>d2048</code>. <em>Right:</em> Matched-compute validation loss differences with &plusmn;1 paired seed SD error bars (seeds 10, 11, 12).</figcaption>
+    <figcaption><strong>Figure 4.</strong> <em>Left:</em> Four-point power-law fits (solid, d512&ndash;d1280) extrapolated 11.90&times; in compute (dashed) to the d2048 holdout (shaded). Hollow diamonds mark frozen predictions. <em>Right:</em> Matched-compute validation loss differences with &plusmn;1 paired seed SD error bars (seeds 10, 11, 12).</figcaption>
   </figure>
 
-  <p><strong>Why <code>MuonW &gt; Muon</code>:</strong> Orthogonalized updates maintain unit spectral scale even as gradients shrink. Without decay, weight norms drift upward over long runs; decoupled decay (<code>0.1</code>) bounds weights and steepens the scaling slope from <code>&minus;0.07895</code> to <code>&minus;0.08114</code>.</p>
-  <p><strong>Why <code>MuonC &gt; MuonW</code>:</strong> Under constant decoupled decay, decaying the learning rate near the end of training breaks the steady-state balance with RMSNorm and drives late-stage gradient spikes (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">Defazio, 2025</a>). Coupling decay to <code>lr<sub>t</sub><sup>2</sup> / lr<sub>max</sub></code> preserves equilibrium, allowing <strong>4&times; stronger peak decay</strong> (<code>0.4</code>) early while relaxing <strong>20&times; more gently</strong> at the 5% LR floor.</p>
-  <p><strong>Industry alignment:</strong> Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> (16B MoE, 5.7T tokens) and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a> (1T MoE, 15.5T tokens) established decoupled weight decay (<code>MuonW</code>, <code>0.1</code>) as essential for scaling Muon. More recently, Thinking Machines Lab's 975B <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">Inkling</a> (45T tokens) coupled weight decay to <code>lr<sub>t</sub><sup>2</sup></code> in its hybrid Muon/Adam stack, and Stanford's <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">Marin</a> adopted <code>MuonC</code> in its scaling suite. NanoLadder reproduces the exact same ranking on a single node.</p>
+  <p><strong>Why MuonW &gt; Muon:</strong> Orthogonalized updates maintain unit spectral scale even as gradients shrink. Without decay, weight norms drift upward over long runs; decoupled decay (0.1) bounds weights and steepens the scaling slope from &minus;0.07895 to &minus;0.08114.</p>
+  <p><strong>Why MuonC &gt; MuonW:</strong> Under constant decoupled decay, decaying the learning rate near the end of training breaks the steady-state balance with RMSNorm and drives late-stage gradient spikes (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">Defazio, 2025</a>). Coupling decay to <span class="math">&eta;<sub>t</sub><sup>2</sup> / &eta;<sub>max</sub></span> preserves equilibrium, allowing <strong>4&times; stronger peak decay</strong> (0.4) early while relaxing <strong>20&times; more gently</strong> at the 5% LR floor.</p>
+  <p>Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> (16B MoE, 5.7T tokens) and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a> (1T MoE, 15.5T tokens) showed that decoupled weight decay (0.1) is essential for scaling Muon. More recently, Thinking Machines Lab's 975B <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">Inkling</a> (45T tokens) coupled weight decay to <span class="math">&eta;<sub>t</sub><sup>2</sup></span> in its hybrid Muon/Adam stack, and Stanford's <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">Marin</a> adopted MuonC in its scaling suite. NanoLadder reproduces the same ranking on a single node.</p>
 
-  <!-- INTERACTIVE FIGURE 4 -->
+  <!-- INTERACTIVE FIGURE 5 -->
   <figure class="poster" id="fig-muonc-mech">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">Inside MuonC: Shrinkage Schedule &amp; 4&times;4 Decay Grid</div>
-          <div class="fig-sub">Move across the schedule (left) to compare effective shrinkage, and hover cells (right) to inspect the 224-run d512 pilot</div>
-        </div>
+        <div class="fig-title">MuonC Shrinkage Schedule &amp; Pilot Grid</div>
       </div>
       <div class="fig-svg-wrap" id="fig4-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 5.</strong> <em>Left:</em> Per-step weight shrinkage along the 1% warmup &rarr; linear 5% floor schedule. <code>MuonC</code> regularizes harder during peak learning rate and relaxes sharply during late decay. <em>Right:</em> Full 16-cell <code>MuonC WD &times; AdamC WD</code> pilot at <code>d512</code> (224 runs, each LR-profiled). Block matrices prefer stronger decay (<code>0.4</code>) while embeddings prefer lighter decay (<code>0.05</code>), giving a <code>0.0526</code> loss swing across the grid.</figcaption>
+    <figcaption><strong>Figure 5.</strong> <em>Left:</em> Per-step weight shrinkage along the 1% warmup &rarr; linear 5% floor schedule. MuonC regularizes harder during peak learning rate and relaxes sharply during late decay. <em>Right:</em> Full 16-cell MuonC WD &times; AdamC WD pilot at d512 (224 runs, each LR-profiled). Block matrices prefer stronger decay (0.4) while embeddings prefer lighter decay (0.05), giving a 0.0526 loss swing across the grid.</figcaption>
   </figure>
 
   <div class="ar-table-wrap">
@@ -1175,25 +1107,22 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 4: CASE STUDY II ==================== -->
 <section id="gated">
   <h2>4. Case Study II: Gated Attention</h2>
-  <p>To verify that NanoLadder also captures architectural breakthroughs, we ran <strong>526 controlled runs</strong> on NanoLadder's <code>AdamW + QK-Norm</code> baseline (<a href="https://github.com/zzp1012/nanoladder/tree/gated-attention" target="_blank" rel="noopener"><code>gated-attention</code></a>), testing the NeurIPS 2025 Best Paper, <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in Qwen3-Next).</p>
+  <p>To verify that NanoLadder also captures architectural breakthroughs, we ran <strong>526 controlled runs</strong> on NanoLadder's AdamW + QK-Norm baseline (<a href="https://github.com/zzp1012/nanoladder/tree/gated-attention" target="_blank" rel="noopener"><code>gated-attention</code></a>), testing the NeurIPS 2025 Best Paper, <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in Qwen3-Next).</p>
   <ul>
-    <li><strong>Only <code>G1</code> Pre-<code>W<sub>O</sub></code> grows with scale:</strong> Gating the SDPA output before <code>W<sub>O</sub></code> (<code>Y &middot; 2&sigma;(X W<sub>g</sub>)</code>) strengthens from <code>&minus;0.0337</code> to <code>&minus;0.0403</code> loss going from <code>d512</code> to <code>d768</code>. Every other position (<code>Q</code>, <code>K</code>, <code>V</code>, <code>Post-W<sub>O</sub></code>, and even 3&times;-cost <code>Q+K+V</code>) shrinks at <code>d768</code>.</li>
-    <li><strong>Unit-gain <code>2&sigma;</code> init nearly doubles the win:</strong> Zero-initializing <code>W<sub>g</sub></code> with <code>2&sigma;(X W<sub>g</sub>)</code> preserves exact Dense equivalence (<code>1.0</code>) at step 0 instead of <code>0.5&times;</code> damping, lifting the <code>d768</code> gain from <code>&minus;0.0261</code> to <code>&minus;0.0403</code> at zero cost.</li>
-    <li><strong>Sparsity eliminates sinks and massive activations:</strong> <code>G1 (2&sigma;)</code> drives post-SDPA sparsity from <code>3.6%</code> to <code>17.2%</code>, cuts token-0 attention sink mass <strong>4.5&times;</strong> (<code>0.0099 &rarr; 0.0022</code>), and drops max hidden activations <strong>4.8&times;</strong> (<code>1085 &rarr; 225</code>). Bounding the gate away from zero (<code>NS-sigmoid &isin; [0.5, 1]</code>) erases the entire benefit (<code>+0.0043</code> worse than Dense).</li>
+    <li><strong>Only G1 Pre-W<sub>O</sub> grows with scale:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) strengthens from &minus;0.0337 to &minus;0.0403 loss going from d512 to d768. Every other position (Q, K, V, Post-W<sub>O</sub>, and even 3&times;-cost Q+K+V) shrinks at d768.</li>
+    <li><strong>Unit-gain 2&sigma; init nearly doubles the win:</strong> Zero-initializing <span class="math">W<sub>g</sub></span> with <span class="math">2&sigma;(XW<sub>g</sub>)</span> preserves exact Dense equivalence (1.0) at step 0 instead of 0.5&times; damping, lifting the d768 gain from &minus;0.0261 to &minus;0.0403 at zero cost.</li>
+    <li><strong>Sparsity eliminates sinks and massive activations:</strong> G1 (2&sigma;) drives post-SDPA sparsity from 3.6% to 17.2%, cuts token-0 attention sink mass <strong>4.5&times;</strong> (0.0099 &rarr; 0.0022), and drops max hidden activations <strong>4.8&times;</strong> (1085 &rarr; 225). Bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) erases the entire benefit (+0.0043 worse than Dense).</li>
   </ul>
 
-  <!-- INTERACTIVE FIGURE 5 -->
+  <!-- INTERACTIVE FIGURE 6 -->
   <figure class="poster" id="fig-gated-pos">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">Gate Position Ablation (G1&ndash;G5) &amp; Mechanism Controls</div>
-          <div class="fig-sub">256 Stage-1 runs at d512 &amp; d768 &middot; Switch diagnostics on the right, or view the 8 mechanism controls</div>
-        </div>
+        <div class="fig-title">Gate Position Ablation (G1&ndash;G5)</div>
         <div class="fig-controls">
           <div class="seg" id="fig5-tab">
             <button type="button" class="on" data-tab="positions">Positions (G1&ndash;G5)</button>
-            <button type="button" data-tab="controls">Mechanism Controls</button>
+            <button type="button" data-tab="controls">Controls</button>
           </div>
           <div class="seg" id="fig5-metric">
             <button type="button" class="on" data-m="sparsity">Sparsity %</button>
@@ -1204,22 +1133,19 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       </div>
       <div class="fig-svg-wrap" id="fig5-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 6.</strong> <em>Positions tab:</em> <code>G1</code> Pre-<code>W<sub>O</sub></code> is the sole placement that strengthens from <code>d512</code> to <code>d768</code> while pairing high post-SDPA sparsity with <code>4.8&times;</code> lower max activations. <em>Controls tab:</em> Zero-extra-FLOP iso-param <code>G1 (2&sigma;)</code> retains a flat <code>&minus;0.024</code> loss gain, whereas removing near-zero sparsity (<code>NS-sigmoid</code>) turns the gain negative.</figcaption>
+    <figcaption><strong>Figure 6.</strong> <em>Positions:</em> G1 Pre-W<sub>O</sub> is the sole placement that strengthens from d512 to d768 while pairing high post-SDPA sparsity with 4.8&times; lower max activations. <em>Controls:</em> Zero-extra-FLOP iso-param G1 (2&sigma;) retains a flat &minus;0.024 loss gain, whereas removing near-zero sparsity (NS-sigmoid) turns the gain negative.</figcaption>
   </figure>
 
-  <p>Across the Stage-2 scaling ladder (270 runs in total: 126 HP-calibration runs on seeds <code>0&ndash;1</code>, 132 validation runs on seeds <code>2&ndash;4</code> passing 4/4 gates, and 12 reporting runs across <code>d512&ndash;d1280</code> spanning 107&times; compute), <code>G1 (2&sigma;)</code> matches the Dense compute exponent (<code>&minus;0.08545</code> vs <code>&minus;0.08566</code>) and shifts the Pareto frontier down by <strong>12.6%&ndash;15.7% net FLOPs</strong> (1.14&times;&ndash;1.19&times; efficiency) even after charging exact gate FLOPs (<code>+2.8%</code> to <code>+6.0%</code>), while learned gate sparsity (<code>gate &lt; 0.1</code>) climbs steadily from <code>32.6%</code> to <code>46.0%</code>.</p>
+  <p>Across the Stage-2 scaling ladder (270 runs in total: 126 HP-calibration runs on seeds 0&ndash;1, 132 validation runs on seeds 2&ndash;4 passing 4/4 gates, and 12 reporting runs across d512&ndash;d1280 spanning 107&times; compute), G1 (2&sigma;) matches the Dense compute exponent (&minus;0.08545 vs &minus;0.08566) and shifts the Pareto frontier down by <strong>12.6%&ndash;15.7% net FLOPs</strong> (1.14&times;&ndash;1.19&times; efficiency) even after charging exact gate FLOPs (+2.8% to +6.0%), while learned gate sparsity (gate &lt; 0.1) climbs steadily from 32.6% to 46.0%.</p>
 
-  <!-- INTERACTIVE FIGURE 6 -->
+  <!-- INTERACTIVE FIGURE 7 -->
   <figure class="poster" id="fig-gated-ladder">
     <div class="fig-card">
       <div class="fig-head">
-        <div>
-          <div class="fig-title">Gated Attention Scaling Frontier &amp; Sparsity Across Scale</div>
-          <div class="fig-sub">Reserved seeds 10&ndash;12 (exact gate params &amp; FLOPs charged) &middot; Toggle x-axis and right-panel metric</div>
-        </div>
+        <div class="fig-title">Gated Attention Scaling Frontier</div>
         <div class="fig-controls">
           <div class="seg" id="fig6-x">
-            <button type="button" class="on" data-x="flops">vs Training FLOPs</button>
+            <button type="button" class="on" data-x="flops">vs FLOPs</button>
             <button type="button" data-x="params">vs Active Params</button>
           </div>
           <div class="seg" id="fig6-right">
@@ -1230,7 +1156,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       </div>
       <div class="fig-svg-wrap" id="fig6-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 7.</strong> <em>Left:</em> Parallel scaling curves across <code>d512&ndash;d1280</code> with frozen <code>d1536</code> extrapolation (<code>2.8546</code> vs <code>2.8833</code> predicted; observed Dense holdout is <code>2.9035</code>, Gated <code>d1536</code> execution skipped). <em>Right:</em> Net matched-loss FLOP savings stay steady at <code>12.6%&ndash;15.7%</code> while learned gate sparsity (<code>gate &lt; 0.1</code>) climbs monotonically from <code>32.6%</code> to <code>46.0%</code>.</figcaption>
+    <figcaption><strong>Figure 7.</strong> <em>Left:</em> Parallel scaling curves across d512&ndash;d1280 with frozen d1536 extrapolation (2.8546 vs 2.8833 predicted; observed Dense holdout is 2.9035, Gated d1536 execution skipped). <em>Right:</em> Net matched-loss FLOP savings stay steady at 12.6%&ndash;15.7% while learned gate sparsity (gate &lt; 0.1) climbs monotonically from 32.6% to 46.0%.</figcaption>
   </figure>
 </section>
 
@@ -1271,7 +1197,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 
 <footer class="ar-footer">
   <span>NanoLadder &middot; MIT License &middot; 2026</span>
-  <span>Tip: Hover any chart point to inspect exact values; click to lock tooltip.</span>
+  <span>Hover any chart point to inspect; click to lock tooltip.</span>
 </footer>
 
 </div>
@@ -1404,7 +1330,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   ];
 
   const ACC_HOLDOUTS = [
-    { label: 'Muon · d1792',  mult: '5.88×',  pred: 2.76309, obs: 2.76328, sd: 0.00067, err: 0.00018, rel: 0.01, color: '#365BBC' },
     { label: 'Muon · d2048',  mult: '11.90×', pred: 2.67846, obs: 2.68040, sd: 0.00206, err: 0.00194, rel: 0.07, color: '#365BBC' },
     { label: 'MuonW · d2048', mult: '11.90×', pred: 2.64766, obs: 2.65712, sd: 0.00118, err: 0.00946, rel: 0.36, color: '#C15814' },
     { label: 'MuonC · d2048', mult: '11.90×', pred: 2.63775, obs: 2.64791, sd: 0.00233, err: 0.01016, rel: 0.38, color: '#008171' }
@@ -1546,7 +1471,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       const mc = RECIPES.muonc.means[idx];
       insp.innerHTML = `
         <div class="ri-cell">
-          <div class="ri-k">${rg.name} &middot; ${rg.role === 'holdout' ? 'Unseen Holdout' : 'Fitting Rung'}</div>
+          <div class="ri-k">${rg.name} &middot; ${rg.role === 'holdout' ? 'Holdout' : 'Fit Rung'}</div>
           <div class="ri-v">${rg.L} layers &middot; d=${rg.d}</div>
           <div class="ri-s">${rg.activeM.toFixed(1)}M active / ${rg.totalM.toFixed(1)}M total</div>
         </div>
@@ -1734,9 +1659,8 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           });
         });
       } else {
-        // Validation Regret Comparison (seeds 2–4): MuonW near Muon's HPs vs re-fitted laws
         const x0 = 64, x1 = 730, yTop = 38, yBot = 222;
-        el('text', { x: x0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Validation Loss Regret (lower = better): Re-fitted Laws vs Running MuonW Near Muon Settings' }, svg);
+        el('text', { x: x0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Validation Loss Regret: Re-fitted Laws vs MuonW Near Muon Settings' }, svg);
         const yMax = 0.028;
         const yOf = v => yBot - (v / yMax) * (yBot - yTop);
         [0, 0.005, 0.010, 0.015, 0.020, 0.025].forEach(tk => {
@@ -1745,7 +1669,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           el('line', { x1: x0, y1: yy, x2: x1, y2: yy, stroke: isGate ? '#EA4335' : '#E8EAED', 'stroke-width': isGate ? 1.2 : 1, 'stroke-dasharray': isGate ? '4 3' : '' }, svg);
           el('text', { x: x0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: isGate ? '#D93025' : '#5F6368', text: tk.toFixed(3) }, svg);
         });
-        el('text', { x: x1 - 4, y: yOf(0.010) - 5, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10.5, 'font-weight': 700, fill: '#D93025', text: '0.010 validation limit (MuonW & MuonC)' }, svg);
+        el('text', { x: x0 + 6, y: yOf(0.010) - 5, 'text-anchor': 'start', 'font-family': SANS, 'font-size': 10.5, 'font-weight': 700, fill: '#D93025', text: '0.010 gate (MuonW & MuonC)' }, svg);
 
         const series = [
           { label: 'MuonW near Muon HPs', color: '#9AA0A6', vals: RECIPES.muonw.nearMuonGap },
@@ -1782,7 +1706,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       draw();
     });
 
-    // Live Calculator
     let calcRec = 'muonc';
     const dSlider = document.getElementById('calc-d');
     const tSlider = document.getElementById('calc-t');
@@ -1853,25 +1776,23 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 
     function draw() {
       wrap.innerHTML = '';
-      const W = 760, H = 266;
+      const W = 760, H = 262;
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
 
       // ----- LEFT PANEL -----
-      const lx0 = 52, lx1 = 368, lyTop = 44, lyBot = 224;
+      const lx0 = 52, lx1 = 368, lyTop = 44, lyBot = 220;
       if (lMode === 'batch') {
-        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Batch Law: Predicted vs Best Tested (seeds 2–4)' }, svg);
-        // Inline legend
+        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Batch Law: Predicted vs Best (seeds 2–4)' }, svg);
         el('circle', { cx: lx0 + 6, cy: 31, r: 4, fill: '#C15814' }, svg);
-        el('text', { x: lx0 + 14, y: 35, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'MuonW (4/4 exact)' }, svg);
-        el('polygon', { points: `${lx0 + 126},27 ${lx0 + 131},35 ${lx0 + 121},35`, fill: '#008171' }, svg);
-        el('text', { x: lx0 + 136, y: 35, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'MuonC (3/4 exact)' }, svg);
-        el('circle', { cx: lx0 + 242, cy: 31, r: 4, fill: '#fff', stroke: '#5F6368', 'stroke-width': 1.5 }, svg);
-        el('text', { x: lx0 + 250, y: 35, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'Best grid B' }, svg);
+        el('text', { x: lx0 + 14, y: 35, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'MuonW (4/4)' }, svg);
+        el('polygon', { points: `${lx0 + 96},27 ${lx0 + 101},35 ${lx0 + 91},35`, fill: '#008171' }, svg);
+        el('text', { x: lx0 + 106, y: 35, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'MuonC (3/4)' }, svg);
+        el('circle', { cx: lx0 + 188, cy: 31, r: 4, fill: '#fff', stroke: '#5F6368', 'stroke-width': 1.5 }, svg);
+        el('text', { x: lx0 + 196, y: 35, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'Best grid B' }, svg);
 
         const gw = (lx1 - lx0) / 4;
-        // Extrapolated zone (d1024 & d1280)
         el('rect', { x: lx0 + 2 * gw, y: lyTop, width: 2 * gw, height: lyBot - lyTop, fill: '#F3F6FB', rx: 4 }, svg);
-        el('text', { x: lx0 + 3 * gw, y: lyTop + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.8, 'font-weight': 700, fill: '#0B57D0', text: 'EXTRAPOLATED (UNSEEN IN FIT)' }, svg);
+        el('text', { x: lx0 + 3 * gw, y: lyTop + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.8, 'font-weight': 700, fill: '#0B57D0', text: 'EXTRAPOLATED' }, svg);
 
         const yMax = 172;
         const yOf = v => lyBot - (v / yMax) * (lyBot - lyTop);
@@ -1885,7 +1806,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           const cx = lx0 + (i + 0.5) * gw;
           el('text', { x: cx, y: lyBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, 'font-weight': row.extrap ? 700 : 500, fill: row.extrap ? '#202124' : '#5F6368', text: row.rung }, svg);
 
-          // MuonW column (left) & MuonC column (right) inside each rung
           const items = [
             { name: 'MuonW', color: '#C15814', shape: 'circle', pred: row.mwPred, best: row.mwBest, reg: row.mwReg, dx: -16 },
             { name: 'MuonC', color: '#008171', shape: 'triangle', pred: row.mcPred, best: row.mcBest, reg: row.mcReg, dx: +16 }
@@ -1911,10 +1831,10 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
             `);
           });
         });
-        el('text', { x: (lx0 + lx1) / 2, y: lyBot + 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: '✓ = exact match to best fresh-seed batch size' }, svg);
+        el('text', { x: (lx0 + lx1) / 2, y: lyBot + 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: '✓ = exact match to best fresh-seed batch' }, svg);
       } else {
-        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Joint (LR, Batch) Validation Regret (seeds 2–4)' }, svg);
-        const yMax = 0.015;
+        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Joint (LR, Batch) Regret (seeds 2–4)' }, svg);
+        const yMax = 0.0155;
         const yOf = v => lyBot - (v / yMax) * (lyBot - lyTop);
         [0, 0.005, 0.010, 0.015].forEach(tk => {
           const yy = yOf(tk);
@@ -1922,25 +1842,29 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           el('line', { x1: lx0, y1: yy, x2: lx1, y2: yy, stroke: isGate ? '#EA4335' : '#E8EAED', 'stroke-width': isGate ? 1.2 : 1, 'stroke-dasharray': isGate ? '4 3' : '' }, svg);
           el('text', { x: lx0 - 7, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10, fill: isGate ? '#D93025' : '#5F6368', text: tk.toFixed(3) }, svg);
         });
-        el('text', { x: lx1 - 2, y: yOf(0.010) - 5, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10, 'font-weight': 700, fill: '#D93025', text: '0.010 gate (MuonW & MuonC)' }, svg);
+        // Place gate label in clear left whitespace above d512/d768 (never collides with d1280 blue bar!)
+        el('text', { x: lx0 + 4, y: yOf(0.010) - 6, 'text-anchor': 'start', 'font-family': SANS, 'font-size': 10, 'font-weight': 700, fill: '#D93025', text: '0.010 gate (MuonW & MuonC)' }, svg);
 
         const gw = (lx1 - lx0) / 4;
         const keys = ['muon', 'muonw', 'muonc'];
         for (let wi = 0; wi < 4; wi++) {
           el('text', { x: lx0 + (wi + 0.5) * gw, y: lyBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, 'font-weight': wi >= 2 ? 700 : 500, fill: '#202124', text: RUNGS[wi].name }, svg);
           const bw = 18;
-          const startX = lx0 + (wi + 0.5) * gw - (3 * bw + 4) / 2;
+          const gap = 4;
+          const startX = lx0 + (wi + 0.5) * gw - (3 * bw + 2 * gap) / 2;
           keys.forEach((k, ki) => {
             const r = RECIPES[k];
             const v = r.regret[wi];
-            const bx = startX + ki * (bw + 2);
+            const bx = startX + ki * (bw + gap);
             const h = Math.max(2, lyBot - yOf(v));
             const bar = el('rect', { x: bx, y: lyBot - h, width: bw, height: h, rx: 3, fill: r.color }, svg);
-            el('text', { x: bx + bw / 2, y: lyBot - h - 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 8.2, 'font-weight': 700, fill: r.color, text: v === 0 ? '0' : v.toFixed(4).replace(/^0/, '') }, svg);
+            // Offset closely matched labels slightly at d768
+            const dy = (wi === 1 && ki === 0) ? -11 : -4;
+            el('text', { x: bx + bw / 2, y: lyBot - h + dy, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 8.0, 'font-weight': 700, fill: r.color, text: v === 0 ? '0' : v.toFixed(4).replace(/^0/, '') }, svg);
             tip.bind(bar, () => `
               <b style="color:${r.color};">${r.label} &middot; ${RUNGS[wi].name}</b>
-              <div class="nt-row"><span class="nt-k">Joint Validation Regret</span><span>+${v.toFixed(5)}</span></div>
-              <div class="nt-sub">${v === 0 ? 'Law prediction was the exact grid winner on fresh seeds 2–4.' : 'Loss gap vs best tested (batch, LR) cell on seeds 2–4.'}</div>
+              <div class="nt-row"><span class="nt-k">Joint Regret</span><span>+${v.toFixed(5)}</span></div>
+              <div class="nt-sub">${v === 0 ? 'Exact grid winner on fresh seeds 2–4.' : 'Loss gap vs best tested (batch, LR) cell on seeds 2–4.'}</div>
             `);
           });
         }
@@ -1948,44 +1872,43 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       }
 
       // ----- RIGHT PANEL -----
-      const rx0 = 506, rx1 = 664, ryTop = 44, ryBot = 224;
+      const rx0 = 504, rx1 = 660, ryTop = 44, ryBot = 220;
       if (rMode === 'holdout') {
-        el('text', { x: 422, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Unseen Holdout Loss Error (|Obs − Pred|)' }, svg);
-        el('text', { x: 422, y: 34, 'font-family': SANS, 'font-size': 10.8, fill: '#5F6368', text: 'All 4 holdouts land well below the 0.05 project limit' }, svg);
+        el('text', { x: 422, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'd2048 Holdout Error (|Obs − Pred|)' }, svg);
+        el('text', { x: 422, y: 34, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: '11.90× compute · all well under 0.05 limit' }, svg);
 
         const xMax = 0.012;
         const xOf = v => rx0 + (v / xMax) * (rx1 - rx0);
         [0, 0.005, 0.010].forEach(tk => {
           const xx = xOf(tk);
           const isStrict = tk === 0.010;
-          el('line', { x1: xx, y1: ryTop, x2: xx, y2: ryBot, stroke: isStrict ? '#EA4335' : '#E8EAED', 'stroke-width': isStrict ? 1.2 : 1, 'stroke-dasharray': isStrict ? '4 3' : '' }, svg);
+          el('line', { x1: xx, y1: ryTop + 14, x2: xx, y2: ryBot, stroke: isStrict ? '#EA4335' : '#E8EAED', 'stroke-width': isStrict ? 1.2 : 1, 'stroke-dasharray': isStrict ? '4 3' : '' }, svg);
           el('text', { x: xx, y: ryBot + 17, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, fill: isStrict ? '#D93025' : '#5F6368', text: tk.toFixed(3) }, svg);
         });
-        el('text', { x: xOf(0.010) - 4, y: ryTop + 11, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 9.8, 'font-weight': 700, fill: '#D93025', text: '0.010 strict target' }, svg);
+        el('text', { x: xOf(0.010), y: ryTop + 9, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.8, 'font-weight': 700, fill: '#D93025', text: '0.010 target' }, svg);
 
-        const rowH = 38, yStart = ryTop + 20;
+        const rowH = 48, yStart = ryTop + 30;
         ACC_HOLDOUTS.forEach((h, i) => {
           const y = yStart + i * rowH;
           const g = el('g', {}, svg);
-          el('text', { x: rx0 - 8, y: y + 13, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11.5, 'font-weight': 600, fill: '#202124', text: h.label }, g);
-          el('text', { x: rx0 - 8, y: y + 25, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 9.5, fill: '#5F6368', text: `${h.mult} compute` }, g);
-          const w = Math.max(4, xOf(h.err) - rx0);
-          el('rect', { x: rx0, y: y + 5, width: w, height: 18, rx: 4, fill: h.color }, g);
-          el('text', { x: rx0 + w + 6, y: y + 18, 'font-family': MONO, 'font-size': 9.8, 'font-weight': 700, fill: h.color, text: `${h.err.toFixed(4)} (${h.rel.toFixed(2)}%)` }, g);
+          el('text', { x: rx0 - 10, y: y + 18, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 12, 'font-weight': 600, fill: '#202124', text: h.label }, g);
+          const w = Math.max(5, xOf(h.err) - rx0);
+          el('rect', { x: rx0, y: y + 4, width: w, height: 20, rx: 4, fill: h.color }, g);
+          el('text', { x: rx0 + w + 6, y: y + 18, 'font-family': MONO, 'font-size': 10, 'font-weight': 700, fill: h.color, style: 'paint-order:stroke;stroke:#fff;stroke-width:3px;', text: `${h.err.toFixed(4)} (${h.rel.toFixed(2)}%)` }, g);
 
           const hit = el('rect', { x: 416, y, width: 336, height: rowH, fill: 'transparent' }, g);
           tip.bind(hit, () => `
-            <b style="color:${h.color};">${h.label} (${h.mult} extrapolation)</b>
+            <b style="color:${h.color};">${h.label} (${h.mult} compute)</b>
             <div class="nt-row"><span class="nt-k">Frozen Prediction</span><span>${h.pred.toFixed(5)}</span></div>
             <div class="nt-row"><span class="nt-k">Observed (3 seeds)</span><span>${h.obs.toFixed(5)} &plusmn; ${h.sd.toFixed(4)}</span></div>
             <div class="nt-row"><span class="nt-k">Absolute Error</span><span>${h.err.toFixed(5)} (${h.rel.toFixed(2)}%)</span></div>
           `);
         });
-        el('text', { x: 584, y: ryBot + 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'Absolute prediction error (and % of observed loss)' }, svg);
+        el('text', { x: 584, y: ryBot + 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'Absolute error (and % of observed loss)' }, svg);
       } else {
         const fx0 = 458, fx1 = 742;
-        el('text', { x: 422, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: '4-Point Fit Residuals (Observed − Fit)' }, svg);
-        el('text', { x: 422, y: 34, 'font-family': SANS, 'font-size': 10.8, fill: '#5F6368', text: 'Max residual across d512–d1280 is only ±0.0027' }, svg);
+        el('text', { x: 422, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: '4-Point Fit Residuals (Obs − Fit)' }, svg);
+        el('text', { x: 422, y: 34, 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: 'Max residual across d512–d1280 is ±0.0027' }, svg);
 
         const yLim = 0.0038;
         const yOf = v => ryBot - ((v + yLim) / (2 * yLim)) * (ryBot - ryTop);
@@ -2012,7 +1935,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
             tip.bind(bar, () => `
               <b style="color:${r.color};">${r.label} &middot; ${RUNGS[wi].name} Fit Residual</b>
               <div class="nt-row"><span class="nt-k">Obs &minus; Fit</span><span>${v >= 0 ? '+' : ''}${v.toFixed(5)}</span></div>
-              <div class="nt-sub">Four-point power law tracks every fitting rung tightly.</div>
             `);
           });
         }
@@ -2037,7 +1959,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     draw();
   })();
 
-  /* ================= FIGURE 3: MUON / MUONW / MUONC SCALING ================= */
+  /* ================= FIGURE 3 (FIG 4): MUON / MUONW / MUONC SCALING ================= */
   (function initFig3() {
     const figEl = document.getElementById('fig-muon');
     const wrap = document.getElementById('fig3-svg-wrap');
@@ -2071,7 +1993,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       const W = 760, H = 315;
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
 
-      // ----- LEFT PANEL: Loss vs FLOPs -----
       const lx0 = 54, lx1 = 412, lyTop = 34, lyBot = 264;
       el('text', { x: lx0, y: 17, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: yMode === 'excess' ? 'Excess Loss (Loss − 1.2) vs Compute · log–log' : 'Validation Loss vs Compute · log FLOPs' }, svg);
 
@@ -2164,7 +2085,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
         });
       });
 
-      // ----- RIGHT PANEL: Paired Loss Differences -----
       const rx0 = 472, rx1 = 742, ryTop = 34, ryBot = 264;
       const isVsMuon = diffBase === 'muon';
       el('text', { x: rx0, y: 17, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: isVsMuon ? 'Loss Reduction vs Muon (↑ better)' : 'Loss Difference vs MuonW (↓ better)' }, svg);
@@ -2272,7 +2192,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     draw();
   })();
 
-  /* ================= FIGURE 4: MUONC SCHEDULE & 4x4 HEATMAP ================= */
+  /* ================= FIGURE 4 (FIG 5): MUONC SCHEDULE & 4x4 HEATMAP ================= */
   (function initFig4() {
     const figEl = document.getElementById('fig-muonc-mech');
     const wrap = document.getElementById('fig4-svg-wrap');
@@ -2282,7 +2202,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
 
     const lx0 = 56, lx1 = 382, lyTop = 38, lyBot = 228;
-    el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Per-Step Weight Shrinkage Across Training' }, svg);
+    el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Per-Step Weight Shrinkage' }, svg);
 
     const lrFrac = p => p < 0.01 ? Math.max(0.05, p / 0.01) : 1 - 0.95 * ((p - 0.01) / 0.99);
     const shMuonW = p => 0.1 * 0.0019167 * lrFrac(p) * 1e4;
@@ -2299,7 +2219,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     [0, 0.25, 0.5, 0.75, 1].forEach(p => {
       el('text', { x: xOfP(p), y: lyBot + 17, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: Math.round(p * 100) + '%' }, svg);
     });
-    el('text', { x: (lx0 + lx1) / 2, y: lyBot + 35, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Training progress (d2048 schedule · hover to scrub)' }, svg);
+    el('text', { x: (lx0 + lx1) / 2, y: lyBot + 35, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Training progress (d2048 schedule)' }, svg);
 
     let dC = '', dW = '';
     for (let i = 0; i <= 100; i++) {
@@ -2404,7 +2324,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     el('text', { x: hx0 + 4 * cw - 2, y: hy0 + 4 * ch + 16, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: '0.0526 loss range' }, svg);
   })();
 
-  /* ================= FIGURE 5: GATED ATTENTION ABLATION ================= */
+  /* ================= FIGURE 5 (FIG 6): GATED ATTENTION ABLATION ================= */
   (function initFig5() {
     const figEl = document.getElementById('fig-gated-pos');
     const wrap = document.getElementById('fig5-svg-wrap');
@@ -2493,7 +2413,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
         const xOf = v => bx0 + ((v - xMin) / (xMax - xMin)) * (bx1 - bx0);
         const zeroX = xOf(0);
 
-        el('text', { x: 14, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Mechanism & Initialization Controls at d512 (Δ Loss vs Dense; negative = better)' }, svg);
+        el('text', { x: 14, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Mechanism & Initialization Controls at d512 (Δ Loss vs Dense)' }, svg);
         el('text', { x: xOf(-0.016), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: '← Better than Dense' }, svg);
         el('text', { x: xOf(0.010), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D93025', text: 'Worse than Dense →' }, svg);
 
@@ -2543,7 +2463,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     draw();
   })();
 
-  /* ================= FIGURE 6: GATED ATTENTION SCALING LADDER ================= */
+  /* ================= FIGURE 6 (FIG 7): GATED ATTENTION SCALING LADDER ================= */
   (function initFig6() {
     const figEl = document.getElementById('fig-gated-ladder');
     const wrap = document.getElementById('fig6-svg-wrap');
@@ -2720,7 +2640,6 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   });
 })();
 </script>
-
 <!-- Default Statcounter code for Zhanpeng Zhou https://zzp1012.github.io/ -->
 <script type="text/javascript">
   var sc_project=13364208;
