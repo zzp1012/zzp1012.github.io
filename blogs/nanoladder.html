@@ -748,8 +748,6 @@ input[type="range"] {
   </div>
   <div class="ar-eyebrow">
     <span>December 20, 2026</span>
-    <span class="ar-badge">1.2B Holdout &middot; 11.9&times; Extrapolation</span>
-    <span class="ar-badge" style="background:#E6F4F1;color:#00695C;">MuonC &middot; Gated Attention</span>
   </div>
   <h1>NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research</h1>
   <p class="ar-standfirst">One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9&times; larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.</p>
@@ -789,19 +787,19 @@ input[type="range"] {
     <li>
       <div>
         <a href="#setup">Single-file simplicity, 11.9&times; extrapolation</a>
-        <span>Built on nanoGPT (<code>train.py</code> is 404 lines; only PyTorch + NumPy). Fitting four small rungs (d512&ndash;d1280) predicts the unseen 1.2B d2048 holdout within 0.0019&ndash;0.0102 validation loss.</span>
+        <span>Built on nanoGPT (<code>train.py</code> is 404 lines; only PyTorch + NumPy). Fitting four small model widths (d512&ndash;d1280, where <span class="math">d</span> is the Transformer hidden dimension) predicts the unseen 1.2B d2048 holdout within 0.0019&ndash;0.0102 validation loss.</span>
       </div>
     </li>
     <li>
       <div>
-        <a href="#muonc">Weight decay ranks cleanly across every scale: MuonC &gt; MuonW &gt; Muon</a>
-        <span>At d2048 (20.1B tokens), corrected weight decay (MuonC) lowers loss by 0.0325 (1.33&times; compute) over Muon and by 0.0092 (1.08&times;) over MuonW.</span>
+        <a href="#muonc">Reproduces frontier optimizer scaling on a single node</a>
+        <span>On matched compute up to d2048 (20.1B tokens), NanoLadder recovers the industrial weight-decay ranking MuonC &gt; MuonW &gt; Muon (&minus;0.0325 loss / 1.33&times; compute over Muon; &minus;0.0092 / 1.08&times; over MuonW), aligning with open technical reports from Moonshot AI (Moonlight, Kimi K2), Thinking Machines Lab (Inkling), and Stanford Marin.</span>
       </div>
     </li>
     <li>
       <div>
-        <a href="#gated">Gated Attention (G1 Pre-W<sub>O</sub>, 2&sigma;) saves 12.6%&ndash;15.7% net FLOPs</a>
-        <span>Across 526 runs, G1 is the only gate position whose gain grows with scale (&minus;0.0337 &rarr; &minus;0.0403 loss), slashing attention sinks 4.5&times; and max activations 4.8&times;.</span>
+        <a href="#gated">Reproduces frontier architecture scaling at academic cost</a>
+        <span>Across 526 controlled runs, NanoLadder reproduces the core conclusions of Qwen's NeurIPS 2025 Best Paper (Gated Attention, adopted in Qwen3-Next): G1 Pre-W<sub>O</sub> (2&sigma;) is the only gate position whose gain grows with scale, saving 12.6%&ndash;15.7% net FLOPs while slashing attention sinks 4.5&times; and max activations 4.8&times;.</span>
       </div>
     </li>
     <li>
@@ -844,7 +842,7 @@ input[type="range"] {
         <span class="code-chip">PyTorch + NumPy</span>
       </div>
     </div>
-    <figcaption><strong>Figure 1.</strong> Four fitting widths (d512&ndash;d1280, 104&times; compute span) and an unseen d2048 holdout at <strong>11.90&times;</strong> the compute of d1280 (1,243&times; total span).</figcaption>
+    <figcaption><strong>Figure 1.</strong> Each rung is named by its Transformer hidden width <span class="math">d</span> (from d512 to d2048). Four fitting widths (d512&ndash;d1280, 104&times; compute span) predict the unseen d2048 holdout at <strong>11.90&times;</strong> the compute of d1280 (1,243&times; total span).</figcaption>
   </figure>
 </section>
 
@@ -855,7 +853,7 @@ input[type="range"] {
   <h3 id="usage">2.1 Usage</h3>
   <p>The <a href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">release branch</a> keeps the whole pipeline compact: <code>train.py</code> (404 lines), <code>scripts/ladder.py</code> (117 lines), five JSON rung configs, and <code>research/fit_loss.py</code> (67 lines).</p>
   <ul>
-    <li><strong>Architecture &amp; data:</strong> Pre-RMSNorm GPT with RoPE, QK-Norm, ReLU&sup2; MLP, untied head (head dimension 128), and 4,096-token sequences on <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a> with zero token repetition.</li>
+    <li><strong>Architecture &amp; data:</strong> Pre-RMSNorm GPT scaled by hidden width <span class="math">d</span> (d512 to d2048), with RoPE, QK-Norm, ReLU&sup2; MLP, untied head (head dimension 128), and 4,096-token sequences on <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a> with zero token repetition.</li>
     <li><strong>Separate seeds for tuning and testing:</strong> We use seeds 0&ndash;1 to tune hyperparameters, seeds 2&ndash;4 to verify the fitted laws, and reserved seeds 10&ndash;12 only for final reporting on a separate validation split (offset 50M).</li>
     <li><strong>Pre-registered holdout:</strong> Fit <span class="math">L(C) <span class="op">=</span> 1.2 <span class="op">+</span> A &middot; (C / C<sub>*</sub>)<sup>&alpha;</sup></span> on d512&ndash;d1280, freeze the d2048 prediction, and only then train d2048 (<strong>11.90&times;</strong> the compute of d1280).</li>
   </ul>
@@ -886,9 +884,9 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     </div>
     <div class="pipe-step">
       <div class="ps-num">2</div>
-      <div class="ps-title">Fit BS &amp; LR Laws</div>
-      <div class="ps-meta">log-linear OLS</div>
-      <div class="ps-desc">Fit power laws for batch size and peak LR. Round batch to a legal exact-budget divisor before evaluating LR.</div>
+      <div class="ps-title">Fit Batch &amp; LR Laws</div>
+      <div class="ps-meta">log-linear regression</div>
+      <div class="ps-desc">Fit power laws for batch size and peak LR in log space. Round batch to an exact-budget divisor before evaluating LR.</div>
     </div>
     <div class="pipe-step">
       <div class="ps-num">3</div>
@@ -1472,7 +1470,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       insp.innerHTML = `
         <div class="ri-cell">
           <div class="ri-k">${rg.name} &middot; ${rg.role === 'holdout' ? 'Holdout' : 'Fit Rung'}</div>
-          <div class="ri-v">${rg.L} layers &middot; d=${rg.d}</div>
+          <div class="ri-v">${rg.L} layers &middot; width ${rg.d}</div>
           <div class="ri-s">${rg.activeM.toFixed(1)}M active / ${rg.totalM.toFixed(1)}M total</div>
         </div>
         <div class="ri-cell">
