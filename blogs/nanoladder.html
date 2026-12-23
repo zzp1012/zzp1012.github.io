@@ -812,13 +812,13 @@ input[type="range"] {
     <li>
       <div>
         <a href="#gated">Reproduces frontier architecture scaling on the same MuonC ladder</a>
-        <span>Built directly on the released MuonC ladder, NanoLadder reproduces the core conclusions of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) ranks first across placements and saves 9.6%&ndash;12.5% net FLOPs across d512&ndash;d1280.</span>
+        <span>Built on the MuonC ladder, NanoLadder reproduces the core results of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) ranks first across placements and saves 9.6%&ndash;12.5% net FLOPs across d512&ndash;d1280.</span>
       </div>
     </li>
     <li>
       <div>
         <a href="#gated-transfer">Optimizer changes require new hyperparameter laws; architectural changes often transfer</a>
-        <span>Muon's (batch, LR) law does not transfer to MuonW (+0.0221 loss at d1280). In contrast, reusing dense MuonC's laws directly on Gated Attention stays within 0.0003&ndash;0.0019 validation regret at d512&ndash;d768, within paired seed noise of refitting.</span>
+        <span>Muon's (batch, LR) law fails on MuonW (+0.0221 loss at d1280). In contrast, reusing dense MuonC's laws directly on Gated Attention stays within 0.0003&ndash;0.0019 validation regret at d512&ndash;d768, within seed noise of refitting.</span>
       </div>
     </li>
   </ol>
@@ -1112,16 +1112,16 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 4: CASE STUDY II ==================== -->
 <section id="gated">
   <h2>4. Case Study II: Gated Attention</h2>
-  <p>To keep the entire ladder on one consistent backbone, we evaluated <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>) directly on NanoLadder's released <strong>MuonC</strong> ladder (<a href="https://github.com/zzp1012/nanoladder/tree/codex/muonc-gated-attention" target="_blank" rel="noopener"><code>codex/muonc-gated-attention</code></a>), running 310 position and mechanism control runs, 120 hyperparameter-transfer tests, and 12 matched reporting runs across d512&ndash;d1280.</p>
+  <p>We also evaluated <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>) directly on the <a href="https://github.com/zzp1012/nanoladder/tree/codex/muonc-gated-attention" target="_blank" rel="noopener"><strong>MuonC ladder</strong></a> across 310 position and mechanism runs, 120 hyperparameter-transfer tests, and 12 matched reporting runs (d512&ndash;d1280).</p>
 
   <ul>
-    <li><strong>G1 Pre-W<sub>O</sub> (2&sigma;) ranks #1 across placements:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) delivers the largest loss reduction at both d512 (&minus;0.0438) and d768 (&minus;0.0404), beating every other position including 3&times;-cost Q+K+V (&minus;0.0345 / &minus;0.0334). Matching active parameters via a 3.5<span class="math">d</span> MLP (0% extra FLOPs) still wins by &minus;0.0421 at d512 and &minus;0.0300 at d768.</li>
-    <li><strong>Scale-two (2&sigma;) beats 1&sigma; at zero extra compute:</strong> Scaling the sigmoid gate by 2 lifts G1 from &minus;0.0269 / &minus;0.0324 (1&sigma;) to &minus;0.0438 / &minus;0.0404 (2&sigma;).</li>
-    <li><strong>Attention sinks drop, with subtle optimizer differences:</strong> At d768, G1 (2&sigma;) cuts token-0 attention sink mass <strong>2.9&times;</strong> (0.0062 &rarr; 0.0021) and raises post-SDPA sparsity from 1.9% to 3.2%. Unlike an AdamW baseline, bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) still improves loss by &minus;0.0201 under MuonC (versus &minus;0.0438 for full G1), showing that near-zero sparsity helps but is not the sole mechanism.</li>
+    <li><strong>G1 Pre-W<sub>O</sub> (2&sigma;) ranks #1:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) gives the largest loss reduction at both d512 (&minus;0.0438) and d768 (&minus;0.0404), ahead of every other placement including 3&times;-cost Q+K+V (&minus;0.0345 / &minus;0.0334).</li>
+    <li><strong>Scale-two (2&sigma;) beats 1&sigma;:</strong> Scaling the sigmoid gate by 2 improves G1 from &minus;0.0269 / &minus;0.0324 (1&sigma;) to &minus;0.0438 / &minus;0.0404 (2&sigma;).</li>
+    <li><strong>Attention sinks drop:</strong> At d768, G1 (2&sigma;) cuts token-0 attention sink mass <strong>2.9&times;</strong> (0.0062 &rarr; 0.0021) and raises post-SDPA sparsity from 1.9% to 3.2%. Bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) still lowers loss by &minus;0.0201, showing that near-zero sparsity helps but is not the sole mechanism.</li>
   </ul>
 
   <div class="ar-callout" id="gated-transfer">
-    <strong>Do architectural changes require re-fitting hyperparameter laws?</strong> In Case Study I, switching optimizers (Muon &rarr; MuonW) broke the (batch, LR) law (+0.0221 loss at d1280). Here, we <strong>reused dense MuonC's (batch, LR) laws directly on G1 without re-fitting</strong> and audited their accuracy on fresh paired seeds (seeds 2&ndash;4, 120 runs) against a 240-run independently refitted G1 control. Direct dense MuonC transfer achieved just <strong>0.0003</strong> regret at d512 and <strong>0.0019</strong> at d768 (well below the 0.010 gate, and within paired seed noise of refitting both laws: &minus;0.0010 at d512 and +0.0011 at d768). Dense MuonW also passed cleanly (0.0032 and 0.0013 regret). While this local check at d512&ndash;d768 cannot prove identical exponents at d2048, it suggests a practical rule: <strong>optimizer changes require re-fitting hyperparameter laws, whereas modest architectural changes often do not.</strong>
+    <strong>Do architectural changes require re-fitting hyperparameter laws?</strong> In Case Study I, changing the optimizer (Muon &rarr; MuonW) broke the hyperparameter law (+0.0221 loss at d1280). Here, we <strong>reused</strong> dense MuonC's laws directly on G1 and checked them on fresh paired seeds (2&ndash;4, 120 runs) against a 240-run refitted G1 control, finding just <strong>0.0003</strong> regret at d512 and <strong>0.0019</strong> at d768. While a local check at d512&ndash;d768 cannot prove identical exponents at d2048, it points to a practical rule: <strong>optimizer changes require re-fitting hyperparameter laws, whereas modest architectural changes often do not.</strong>
   </div>
 
   <!-- INTERACTIVE FIGURE 6 -->
@@ -1146,7 +1146,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
     <figcaption><strong>Figure 6.</strong> <em>Positions:</em> Across 310 B16 runs on MuonC, G1 Pre-W<sub>O</sub> (2&sigma;) ranks first at both d512 and d768 while cutting token-0 attention sinks 2.9&times;. <em>Controls:</em> Zero-extra-FLOP iso-param G1 (2&sigma;) keeps a &minus;0.0421 / &minus;0.0300 gain; NS-sigmoid still helps (&minus;0.0201) but achieves less than half of full G1's win. <em>HP Transfer:</em> Reusing dense MuonC's (batch, LR) laws on G1 stays within 0.0003&ndash;0.0019 fresh-seed regret, matching full refitting.</figcaption>
   </figure>
 
-  <p>Reusing dense MuonC's exact LR and batch laws across 12 matched reporting runs (d512&ndash;d1280, seeds 10&ndash;12, 104&times; compute), G1 (2&sigma;) lowers validation loss on every single seed. It matches the Dense MuonC compute slope (&minus;0.08186 vs &minus;0.08129) and delivers <strong>9.6%&ndash;12.5% net FLOP savings</strong> (growing steadily with width, projecting 14.2% at d2048) even after charging exact gate FLOPs (+2.8% to +5.6%), while learned gate sparsity (gate &lt; 0.1) climbs from 3.6% to 8.9%.</p>
+  <p>In Figure 7, G1 (2&sigma;) lowers validation loss on every seed. It matches the Dense MuonC compute slope (&minus;0.08186 vs &minus;0.08129) and delivers <strong>9.6%&ndash;12.5% net FLOP savings</strong> across d512&ndash;d1280 (projecting 14.2% at d2048) after accounting for gate FLOPs (+2.8% to +5.6%), while learned gate sparsity (gate &lt; 0.1) rises from 3.6% to 8.9%.</p>
 
   <!-- INTERACTIVE FIGURE 7 -->
   <figure class="poster" id="fig-gated-ladder">
@@ -1173,7 +1173,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 5: MINIMAL COMPUTE COST ==================== -->
 <section id="cost">
   <h2>5. Minimal Compute Cost</h2>
-  <p>NanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which already identified G1 as the top gate placement in Case Study II.</p>
+  <p>NanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which identified G1 as the top gate placement in Case Study II.</p>
   <p>This minimal cost lets AI research agents iterate over new architectures quickly. With a 404-line <code>train.py</code> and fixed rung configs, an agent on one 8-GPU node can screen dozens of designs per day at d512 and d768, run a 3-hour 4-rung curve on winners, and reserve the d2048 holdout (138.7 GPU-hours per seed) for final candidates. Hyperparameter re-calibration at d512 and d768 is needed only when a design shifts optimal learning rates or batch sizes.</p>
 </section>
 
