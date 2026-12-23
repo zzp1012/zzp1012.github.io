@@ -811,14 +811,14 @@ input[type="range"] {
     </li>
     <li>
       <div>
-        <a href="#gated">Reproduces frontier architecture scaling at academic cost</a>
-        <span>Across 526 controlled runs, NanoLadder reproduces the core conclusions of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) is the only gate position whose gain grows with scale, saving 12.6%&ndash;15.7% net FLOPs.</span>
+        <a href="#gated">Reproduces frontier architecture scaling on the same MuonC ladder</a>
+        <span>Built directly on the released MuonC ladder, NanoLadder reproduces the core conclusions of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) ranks first across placements and saves 9.6%&ndash;12.5% net FLOPs across d512&ndash;d1280.</span>
       </div>
     </li>
     <li>
       <div>
-        <a href="#setup">Re-fitting hyperparameter laws is essential</a>
-        <span>Muon's (batch, LR) law does not transfer directly to MuonW: running near Muon's settings costs +0.0221 loss at d1280. Re-fitting each recipe's law keeps validation regret below 0.0036 on MuonW and 0.0008 on MuonC.</span>
+        <a href="#gated-transfer">Optimizer changes require new hyperparameter laws; architectural changes often transfer</a>
+        <span>Muon's (batch, LR) law does not transfer to MuonW (+0.0221 loss at d1280). In contrast, reusing dense MuonC's laws directly on Gated Attention stays within 0.0003&ndash;0.0019 validation regret at d512&ndash;d768, within paired seed noise of refitting.</span>
       </div>
     </li>
   </ol>
@@ -1112,22 +1112,28 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 4: CASE STUDY II ==================== -->
 <section id="gated">
   <h2>4. Case Study II: Gated Attention</h2>
-  <p>To verify that NanoLadder also captures architectural breakthroughs, we ran <strong>526 controlled runs</strong> on NanoLadder's AdamW + QK-Norm baseline (<a href="https://github.com/zzp1012/nanoladder/tree/gated-attention" target="_blank" rel="noopener"><code>gated-attention</code></a>), testing <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>).</p>
+  <p>To keep the entire ladder on one consistent backbone, we evaluated <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>) directly on NanoLadder's released <strong>MuonC</strong> ladder (<a href="https://github.com/zzp1012/nanoladder/tree/codex/muonc-gated-attention" target="_blank" rel="noopener"><code>codex/muonc-gated-attention</code></a>), running 310 position and mechanism control runs, 120 hyperparameter-transfer tests, and 12 matched reporting runs across d512&ndash;d1280.</p>
+
   <ul>
-    <li><strong>Only G1 Pre-W<sub>O</sub> grows with scale:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) strengthens from &minus;0.0337 to &minus;0.0403 loss going from d512 to d768. Every other position (Q, K, V, Post-W<sub>O</sub>, and even 3&times;-cost Q+K+V) shrinks at d768.</li>
-    <li><strong>Unit-gain 2&sigma; init nearly doubles the win:</strong> Zero-initializing <span class="math">W<sub>g</sub></span> with <span class="math">2&sigma;(XW<sub>g</sub>)</span> preserves exact Dense equivalence (1.0) at step 0 instead of 0.5&times; damping, lifting the d768 gain from &minus;0.0261 to &minus;0.0403 at zero cost.</li>
-    <li><strong>Sparsity eliminates attention sinks:</strong> G1 (2&sigma;) drives post-SDPA sparsity from 3.6% to 17.2% and cuts token-0 attention sink mass <strong>4.5&times;</strong> (0.0099 &rarr; 0.0022). Bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) erases the entire benefit (+0.0043 worse than Dense).</li>
+    <li><strong>G1 Pre-W<sub>O</sub> (2&sigma;) ranks #1 across placements:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) delivers the largest loss reduction at both d512 (&minus;0.0438) and d768 (&minus;0.0404), beating every other position including 3&times;-cost Q+K+V (&minus;0.0345 / &minus;0.0334). Matching active parameters via a 3.5<span class="math">d</span> MLP (0% extra FLOPs) still wins by &minus;0.0421 at d512 and &minus;0.0300 at d768.</li>
+    <li><strong>Scale-two (2&sigma;) beats 1&sigma; at zero extra compute:</strong> Scaling the sigmoid gate by 2 lifts G1 from &minus;0.0269 / &minus;0.0324 (1&sigma;) to &minus;0.0438 / &minus;0.0404 (2&sigma;).</li>
+    <li><strong>Attention sinks drop, with subtle optimizer differences:</strong> At d768, G1 (2&sigma;) cuts token-0 attention sink mass <strong>2.9&times;</strong> (0.0062 &rarr; 0.0021) and raises post-SDPA sparsity from 1.9% to 3.2%. Unlike an AdamW baseline, bounding the gate away from zero (NS-sigmoid &isin; [0.5, 1]) still improves loss by &minus;0.0201 under MuonC (versus &minus;0.0438 for full G1), showing that near-zero sparsity helps but is not the sole mechanism.</li>
   </ul>
+
+  <div class="ar-callout" id="gated-transfer">
+    <strong>Do architectural changes require re-fitting hyperparameter laws?</strong> In Case Study I, switching optimizers (Muon &rarr; MuonW) broke the (batch, LR) law (+0.0221 loss at d1280). Here, we <strong>reused dense MuonC's (batch, LR) laws directly on G1 without re-fitting</strong> and audited their accuracy on fresh paired seeds (seeds 2&ndash;4, 120 runs) against a 240-run independently refitted G1 control. Direct dense MuonC transfer achieved just <strong>0.0003</strong> regret at d512 and <strong>0.0019</strong> at d768 (well below the 0.010 gate, and within paired seed noise of refitting both laws: &minus;0.0010 at d512 and +0.0011 at d768). Dense MuonW also passed cleanly (0.0032 and 0.0013 regret). While this local check at d512&ndash;d768 cannot prove identical exponents at d2048, it suggests a practical rule: <strong>optimizer changes require re-fitting hyperparameter laws, whereas modest architectural changes often do not.</strong>
+  </div>
 
   <!-- INTERACTIVE FIGURE 6 -->
   <figure class="poster" id="fig-gated-pos">
     <div class="fig-card">
       <div class="fig-head">
-        <div class="fig-title">Gate Position Ablation (G1&ndash;G5)</div>
+        <div class="fig-title">Gate Position Ablation &amp; Hyperparameter Transfer (MuonC)</div>
         <div class="fig-controls">
           <div class="seg" id="fig5-tab">
             <button type="button" class="on" data-tab="positions">Positions (G1&ndash;G5)</button>
             <button type="button" data-tab="controls">Controls</button>
+            <button type="button" data-tab="transfer">HP Transfer</button>
           </div>
           <div class="seg" id="fig5-metric">
             <button type="button" class="on" data-m="sparsity">Sparsity %</button>
@@ -1137,16 +1143,16 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       </div>
       <div class="fig-svg-wrap" id="fig5-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 6.</strong> <em>Positions:</em> G1 Pre-W<sub>O</sub> is the sole placement that strengthens from d512 to d768 while pairing high post-SDPA sparsity with 4.5&times; lower token-0 attention sinks. <em>Controls:</em> Zero-extra-FLOP iso-param G1 (2&sigma;) retains a flat &minus;0.024 loss gain, whereas removing near-zero sparsity (NS-sigmoid) turns the gain negative.</figcaption>
+    <figcaption><strong>Figure 6.</strong> <em>Positions:</em> Across 310 B16 runs on MuonC, G1 Pre-W<sub>O</sub> (2&sigma;) ranks first at both d512 and d768 while cutting token-0 attention sinks 2.9&times;. <em>Controls:</em> Zero-extra-FLOP iso-param G1 (2&sigma;) keeps a &minus;0.0421 / &minus;0.0300 gain; NS-sigmoid still helps (&minus;0.0201) but achieves less than half of full G1's win. <em>HP Transfer:</em> Reusing dense MuonC's (batch, LR) laws on G1 stays within 0.0003&ndash;0.0019 fresh-seed regret, matching full refitting.</figcaption>
   </figure>
 
-  <p>Across the Stage-2 scaling ladder (270 runs in total: 126 HP-calibration runs on seeds 0&ndash;1, 132 validation runs on seeds 2&ndash;4 passing 4/4 gates, and 12 reporting runs across d512&ndash;d1280 spanning 107&times; compute), G1 (2&sigma;) matches the Dense compute exponent (&minus;0.08545 vs &minus;0.08566) and shifts the Pareto frontier down by <strong>12.6%&ndash;15.7% net FLOPs</strong> (1.14&times;&ndash;1.19&times; efficiency) even after charging exact gate FLOPs (+2.8% to +6.0%), while learned gate sparsity (gate &lt; 0.1) climbs steadily from 32.6% to 46.0%.</p>
+  <p>Reusing dense MuonC's exact LR and batch laws across 12 matched reporting runs (d512&ndash;d1280, seeds 10&ndash;12, 104&times; compute), G1 (2&sigma;) lowers validation loss on every single seed. It matches the Dense MuonC compute slope (&minus;0.08186 vs &minus;0.08129) and delivers <strong>9.6%&ndash;12.5% net FLOP savings</strong> (growing steadily with width, projecting 14.2% at d2048) even after charging exact gate FLOPs (+2.8% to +5.6%), while learned gate sparsity (gate &lt; 0.1) climbs from 3.6% to 8.9%.</p>
 
   <!-- INTERACTIVE FIGURE 7 -->
   <figure class="poster" id="fig-gated-ladder">
     <div class="fig-card">
       <div class="fig-head">
-        <div class="fig-title">Gated Attention Scaling Frontier</div>
+        <div class="fig-title">Gated Attention Scaling Frontier (MuonC)</div>
         <div class="fig-controls">
           <div class="seg" id="fig6-x">
             <button type="button" class="on" data-x="flops">vs FLOPs</button>
@@ -1160,14 +1166,14 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       </div>
       <div class="fig-svg-wrap" id="fig6-svg-wrap"></div>
     </div>
-    <figcaption><strong>Figure 7.</strong> <em>Left:</em> Parallel scaling curves across d512&ndash;d1280 with frozen d1536 extrapolation (2.8546 vs 2.8833 predicted; observed Dense holdout is 2.9035, Gated d1536 execution skipped). <em>Right:</em> Net matched-loss FLOP savings stay steady at 12.6%&ndash;15.7% while learned gate sparsity (gate &lt; 0.1) climbs monotonically from 32.6% to 46.0%.</figcaption>
+    <figcaption><strong>Figure 7.</strong> <em>Left:</em> Parallel MuonC scaling curves across d512&ndash;d1280 (reusing dense MuonC's LR and batch laws) with frozen d2048 projection (2.6126 vs 2.6378 predicted, 12.02&times; compute; d2048 gated run untested). <em>Right:</em> Net matched-loss FLOP savings grow monotonically from 9.6% to 12.5% (14.2% projected at d2048), while learned gate sparsity (gate &lt; 0.1) rises from 3.6% to 8.9%.</figcaption>
   </figure>
 </section>
 
 <!-- ==================== SECTION 5: MINIMAL COMPUTE COST ==================== -->
 <section id="cost">
   <h2>5. Minimal Compute Cost</h2>
-  <p>NanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which already ruled out six of seven gate positions in Case Study II.</p>
+  <p>NanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which already identified G1 as the top gate placement in Case Study II.</p>
   <p>This minimal cost lets AI research agents iterate over new architectures quickly. With a 404-line <code>train.py</code> and fixed rung configs, an agent on one 8-GPU node can screen dozens of designs per day at d512 and d768, run a 3-hour 4-rung curve on winners, and reserve the d2048 holdout (138.7 GPU-hours per seed) for final candidates. Hyperparameter re-calibration at d512 and d768 is needed only when a design shifts optimal learning rates or batch sizes.</p>
 </section>
 
@@ -1302,34 +1308,42 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   ];
 
   const GATED_POS = [
-    { name: 'G1 Pre-W_O (2σ)',   short: 'G1 Pre-W_O (2σ)', formula: 'SDPA(Q, K, V) · 2σ',          flop: '+8.3%',  d512: 0.0337, d768: 0.0403, sparsity: 17.2, mact: 225,  sink: 0.0022, gmean: 0.436, grows: true },
-    { name: 'G1 Pre-W_O (1σ)',   short: 'G1 Pre-W_O (1σ)', formula: 'SDPA(Q, K, V) · σ',           flop: '+8.3%',  d512: 0.0157, d768: 0.0261, sparsity: 20.1, mact: 219,  sink: 0.0022, gmean: 0.281, grows: true },
-    { name: 'Joint Q+K+V (2σ)',  short: 'Q+K+V (2σ, 3×)',  formula: 'SDPA(Q·2σ, K·2σ, V·2σ)',      flop: '+25.0%', d512: 0.0290, d768: 0.0235, sparsity: 21.2, mact: 198,  sink: 0.0209, gmean: 0.925, grows: false },
-    { name: 'G2 Value (2σ)',     short: 'G2 Value (2σ)',   formula: 'SDPA(Q, K, V · 2σ)',          flop: '+8.3%',  d512: 0.0257, d768: 0.0214, sparsity: 15.2, mact: 268,  sink: 0.0058, gmean: 0.374, grows: false },
-    { name: 'G3 Key (2σ)',       short: 'G3 Key (2σ)',     formula: 'SDPA(Q, K · 2σ, V)',          flop: '+8.3%',  d512: 0.0158, d768: 0.0132, sparsity: 4.0,  mact: 999,  sink: 0.0124, gmean: 1.256, grows: false },
-    { name: 'G3 Query (2σ)',     short: 'G3 Query (2σ)',   formula: 'SDPA(Q · 2σ, K, V)',          flop: '+8.3%',  d512: 0.0181, d768: 0.0117, sparsity: 4.0,  mact: 1544, sink: 0.0099, gmean: 1.094, grows: false },
-    { name: 'G2 Value (1σ)',     short: 'G2 Value (1σ)',   formula: 'SDPA(Q, K, V · σ)',           flop: '+8.3%',  d512: 0.0072, d768: 0.0099, sparsity: 13.4, mact: 210,  sink: 0.0049, gmean: 0.238, grows: false },
-    { name: 'G5 Post-W_O (2σ)',  short: 'G5 Post-W_O (2σ)',formula: 'W_O(SDPA(Q, K, V)) · 2σ',     flop: '+8.3%',  d512: 0.0122, d768: 0.0044, sparsity: 3.0,  mact: 334,  sink: 0.0033, gmean: 0.835, grows: false }
+    { name: 'G1 Pre-W_O (2σ)',   short: 'G1 Pre-W_O (2σ)', formula: 'SDPA(Q, K, V) · 2σ',          flop: '+8.3%',  d512: 0.04381, d768: 0.04038, sparsity: 3.19, sink: 0.00213, gmean: 0.762, top: true },
+    { name: 'Joint Q+K+V (2σ)',  short: 'Q+K+V (2σ, 3×)',  formula: 'SDPA(Q·2σ, K·2σ, V·2σ)',      flop: '+25.0%', d512: 0.03446, d768: 0.03338, sparsity: 3.08, sink: 0.00894, gmean: 0.988, top: false },
+    { name: 'G1 Pre-W_O (1σ)',   short: 'G1 Pre-W_O (1σ)', formula: 'SDPA(Q, K, V) · σ',           flop: '+8.3%',  d512: 0.02688, d768: 0.03241, sparsity: 4.27, sink: 0.00217, gmean: 0.427, top: true },
+    { name: 'G5 Post-W_O (2σ)',  short: 'G5 Post-W_O (2σ)',formula: 'W_O(SDPA(Q, K, V)) · 2σ',     flop: '+8.3%',  d512: 0.02507, d768: 0.02162, sparsity: 1.90, sink: 0.00329, gmean: 1.080, top: false },
+    { name: 'G2 Value (2σ)',     short: 'G2 Value (2σ)',   formula: 'SDPA(Q, K, V · 2σ)',          flop: '+8.3%',  d512: 0.02553, d768: 0.01765, sparsity: 2.95, sink: 0.00374, gmean: 0.749, top: false },
+    { name: 'G4 Query (2σ)',     short: 'G4 Query (2σ)',   formula: 'SDPA(Q · 2σ, K, V)',          flop: '+8.3%',  d512: 0.01696, d768: 0.01627, sparsity: 1.66, sink: 0.00882, gmean: 1.201, top: false },
+    { name: 'G3 Key (2σ)',       short: 'G3 Key (2σ)',     formula: 'SDPA(Q, K · 2σ, V)',          flop: '+8.3%',  d512: 0.01737, d768: 0.01603, sparsity: 1.68, sink: 0.01085, gmean: 1.246, top: false },
+    { name: 'G2 Value (1σ)',     short: 'G2 Value (1σ)',   formula: 'SDPA(Q, K, V · σ)',           flop: '+8.3%',  d512: 0.01612, d768: 0.00584, sparsity: 3.57, sink: 0.00366, gmean: 0.454, top: false }
   ];
-  const DENSE_DIAG = { sparsity: 3.6, mact: 1085, sink: 0.0099 };
+  const DENSE_DIAG = { sparsity: 1.85, sink: 0.00621 };
 
   const GATED_CONTROLS = [
-    { name: 'G1 (2σ) Iso-Param',    delta: -0.0239, d768: -0.0242, flop: '0.0%',  note: 'G1 (2σ) + 3.5d MLP: pure zero-extra-FLOP win, flat across scales' },
-    { name: 'G1 (1σ) Iso-Param',    delta: -0.0102, d768: -0.0185, flop: '0.0%',  note: '1σ iso-param also strengthens with scale (−0.0102 → −0.0185)' },
-    { name: 'G1 Bias +2.0',         delta: -0.0105, d768: null,    flop: '+8.3%', note: 'Additive +2 bias saturates sigmoid gradients (3.2× weaker than 2σ)' },
-    { name: 'G1 (1σ), No QK-Norm',  delta: -0.0101, d768: null,    flop: '+8.3%', note: 'G1 and QK-Norm (−0.0072 alone) stack complementarily (−0.0157 combined)' },
-    { name: 'G1 Headwise (2σ)',     delta: -0.0061, d768: null,    flop: '+0.1%', note: '1 scalar/head kills sinks (0.0017), but 5.5× weaker than per-channel' },
-    { name: 'G4 Q/K Pre-QKNorm',    delta: +0.00465,d768: null,    flop: '+8.3%', note: 'Q (+0.0040) / K (+0.0053): subsequent RMSNorm cancels multiplicative scaling' },
-    { name: 'G1 NS-Sigmoid [0.5,1]',delta: +0.0043, d768: null,    flop: '+8.3%', note: 'Bounding gate away from zero erases all benefit (+0.0043 worse)' },
-    { name: 'G3 Key (1σ)',          delta: +0.0133, d768: null,    flop: '+8.3%', note: '0.5× initial scaling halves softmax logit temperature (Query +0.0060)' }
+    { name: 'G1 (2σ) Iso-Param',    delta: -0.04206, d768: -0.03003, flop: '0.0%',  note: 'G1 (2σ) + 3.5d MLP: pure zero-extra-FLOP architectural win at both widths' },
+    { name: 'G1 Bias +2.0',         delta: -0.02876, d768: null,     flop: '+8.3%', note: 'Additive +2 bias improves over Dense but trails zero-bias 2σ (−0.0438)' },
+    { name: 'G1 (1σ) Iso-Param',    delta: -0.02820, d768: -0.02572, flop: '0.0%',  note: '1σ iso-param also retains a strong zero-extra-FLOP gain at d512 & d768' },
+    { name: 'G1 NS-Sigmoid [0.5,1]',delta: -0.02006, d768: null,     flop: '+8.3%', note: 'Positive on MuonC (beats Dense on 10/10 runs), though <½ of full G1 (2σ)' },
+    { name: 'G1 Headwise (2σ)',     delta: -0.01635, d768: null,     flop: '+0.1%', note: '1 scalar/head cuts sinks (0.0017), but 2.7× weaker than elementwise G1' },
+    { name: 'G1 (1σ), No QK-Norm',  delta: -0.01229, d768: null,     flop: '+8.3%', note: 'Beats Dense even without QK-Norm (Dense without QK-Norm is +0.0057)' },
+    { name: 'Key Pre-QKNorm (2σ)',  delta: -0.01089, d768: null,     flop: '+8.3%', note: 'Pre-QKNorm Key (−0.0109) and Query (−0.0061) both stay slightly positive on MuonC' },
+    { name: 'G4 Query (1σ)',        delta: +0.01084, d768: null,     flop: '+8.3%', note: '0.5× initial query scaling hurts loss (Key 1σ is −0.0032)' }
+  ];
+
+  const GATED_TRANSFER = [
+    { name: 'MuonC\nNo Refit',   short: 'MuonC (Dense)',  d512: 0.00027, d768: 0.00193, reuse: true,  note: 'Reused directly for Figure 7; within paired seed noise of refitting both (−0.0010 / +0.0011)' },
+    { name: 'MuonC\nLR Only',    short: 'MuonC LR Refit', d512: 0.00020, d768: 0.00213, reuse: false, note: 'Dense batch (32 / 64) paired with independently refitted G1 LR law' },
+    { name: 'MuonC\nBatch Only', short: 'MuonC B Refit',  d512: 0.00168, d768: 0.00044, reuse: false, note: 'Refitted G1 batch (24 / 48) paired with dense MuonC LR law' },
+    { name: 'MuonC\nRefit Both', short: 'MuonC Full Refit',d512: 0.00127, d768: 0.00084, reuse: false, note: 'Full 240-run G1 control fit for both batch and LR laws' },
+    { name: 'MuonW\nNo Refit',   short: 'MuonW (Dense)',  d512: 0.00318, d768: 0.00135, reuse: false, note: 'Dense MuonW batch (24 / 48) matched grid optimum at both widths (LR hit 1.5× upper edge)' }
   ];
 
   const GATED_LADDER = [
-    { name: 'd512',  role: 'fit',  denseP: 18.87, gatedP: 20.4,  denseC: 1.2418e17, gatedC: 1.28e17, denseNLL: 3.9318, gatedNLL: 3.8918, sd: 0.0070, rawD: -0.0400, isoD: -0.0337, eg: 13.5, mult: 1.16, gateLt01: 32.6, postSparsity: 15.8, flopDelta: '+2.8%' },
-    { name: 'd768',  role: 'fit',  denseP: 56.62, gatedP: 61.3,  denseC: 7.7278e17, gatedC: 8.03e17, denseNLL: 3.5224, gatedNLL: 3.4811, sd: 0.0027, rawD: -0.0413, isoD: -0.0337, eg: 15.7, mult: 1.19, gateLt01: 37.3, postSparsity: 17.7, flopDelta: '+3.9%' },
-    { name: 'd1024', role: 'fit',  denseP: 150.99,gatedP: 163.6, denseC: 4.3904e18, gatedC: 4.61e18, denseNLL: 3.2005, gatedNLL: 3.1663, sd: 0.0011, rawD: -0.0342, isoD: -0.0259, eg: 14.2, mult: 1.17, gateLt01: 42.6, postSparsity: 19.7, flopDelta: '+5.0%' },
-    { name: 'd1280', role: 'fit',  denseP: 275.25,gatedP: 298.2, denseC: 1.2962e19, gatedC: 1.37e19, denseNLL: 3.0368, gatedNLL: 3.0073, sd: 0.0038, rawD: -0.0295, isoD: -0.0210, eg: 12.6, mult: 1.14, gateLt01: 46.0, postSparsity: 21.3, flopDelta: '+5.6%' },
-    { name: 'd1536', role: 'pred', denseP: 452.98,gatedP: 490.7, denseC: 3.4295e19, gatedC: 3.63e19, denseNLL: 2.8833, gatedNLL: 2.8546, sd: null,   rawD: -0.0288, isoD: -0.0204, eg: 13.3, mult: 1.15, gateLt01: null, postSparsity: null, flopDelta: '+6.0%', denseObs: 2.9035 }
+    { name: 'd512',  role: 'fit',  denseP: 18.87,   gatedP: 20.45,   denseC: 1.2418e17, gatedC: 1.2760e17, denseNLL: 3.76701, gatedNLL: 3.74037, sd: 0.00927, rawD: -0.02664, isoD: -0.02099, eg: 9.63,  mult: 1.11, gateLt01: 3.55, postSparsity: 1.92, flopDelta: '+2.8%' },
+    { name: 'd768',  role: 'fit',  denseP: 56.62,   gatedP: 61.34,   denseC: 7.7278e17, gatedC: 8.0307e17, denseNLL: 3.41027, gatedNLL: 3.38244, sd: 0.00147, rawD: -0.02783, isoD: -0.02094, eg: 11.08, mult: 1.12, gateLt01: 5.20, postSparsity: 2.57, flopDelta: '+3.9%' },
+    { name: 'd1024', role: 'fit',  denseP: 150.99,  gatedP: 163.58,  denseC: 4.3904e18, gatedC: 4.6089e18, denseNLL: 3.11855, gatedNLL: 3.09079, sd: 0.00109, rawD: -0.02776, isoD: -0.02019, eg: 12.25, mult: 1.14, gateLt01: 7.36, postSparsity: 3.71, flopDelta: '+5.0%' },
+    { name: 'd1280', role: 'fit',  denseP: 275.25,  gatedP: 298.19,  denseC: 1.2962e19, gatedC: 1.3682e19, denseNLL: 2.95993, gatedNLL: 2.93331, sd: 0.00497, rawD: -0.02662, isoD: -0.01891, eg: 12.50, mult: 1.14, gateLt01: 8.88, postSparsity: 4.72, flopDelta: '+5.6%' },
+    { name: 'd2048', role: 'pred', denseP: 1006.63, gatedP: 1090.52, denseC: 1.5431e20, gatedC: 1.6444e20, denseNLL: 2.63775, gatedNLL: 2.61258, sd: null,    rawD: -0.02517, isoD: -0.01775, eg: 14.24, mult: 1.17, gateLt01: null, postSparsity: null, flopDelta: '+6.6%' }
   ];
 
   const ACC_BATCH = [
@@ -2352,29 +2366,29 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
         const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
 
         const rowH = 32, yStart = 70;
-        const lx0 = 136, lx1 = 398;
+        const lx0 = 136, lx1 = 384;
         const rx0 = 508, rx1 = 716;
 
-        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Loss Reduction vs Dense (↑ better)' }, svg);
+        el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Loss Reduction vs Dense MuonC (↑ better)' }, svg);
         el('rect', { x: lx0, y: 28, width: 11, height: 8, rx: 2, fill: '#2A9D8F' }, svg);
         el('text', { x: lx0 + 15, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'd512 (0.36B tok)' }, svg);
         el('rect', { x: lx0 + 115, y: 28, width: 11, height: 8, rx: 2, fill: '#D9531E' }, svg);
         el('text', { x: lx0 + 130, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'd768 (1.07B tok)' }, svg);
 
         const mConf = {
-          sparsity: { title: 'd768 Post-SDPA Sparsity (%)', max: 25, ref: DENSE_DIAG.sparsity, fmt: v => v.toFixed(1) + '%', note: 'Dense = 3.6%' },
-          sink:     { title: 'd768 Token-0 Sink Mass (F-Attn)', max: 0.024, ref: DENSE_DIAG.sink, fmt: v => v.toFixed(4), note: 'Dense = 0.0099' }
+          sparsity: { title: 'd768 Post-SDPA Sparsity (%)', max: 5.5, ref: DENSE_DIAG.sparsity, fmt: v => v.toFixed(2) + '%', note: 'Dense = 1.85%' },
+          sink:     { title: 'd768 Token-0 Sink Mass (F-Attn)', max: 0.013, ref: DENSE_DIAG.sink, fmt: v => v.toFixed(4), note: 'Dense = 0.0062' }
         }[metric];
         el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: mConf.title }, svg);
         el('text', { x: rx0, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: `Dotted line: ${mConf.note}` }, svg);
 
-        const xL = v => lx0 + (v / 0.045) * (lx1 - lx0);
+        const xL = v => lx0 + (v / 0.050) * (lx1 - lx0);
         const xR = v => rx0 + (v / mConf.max) * (rx1 - rx0);
 
-        el('rect', { x: 6, y: yStart - 22, width: W - 12, height: 2 * rowH + 26, rx: 7, fill: '#FFF6F2', stroke: '#FCD5C5' }, svg);
-        el('text', { x: lx0, y: yStart - 8, 'text-anchor': 'start', 'font-family': SANS, 'font-size': 10.2, 'font-weight': 700, fill: '#D9531E', text: '↑ ONLY G1 PRE-W_O GAINS GROW AT SCALE (d512 → d768)' }, svg);
+        el('rect', { x: 6, y: yStart - 22, width: W - 12, height: rowH + 26, rx: 7, fill: '#FFF6F2', stroke: '#FCD5C5' }, svg);
+        el('text', { x: lx0, y: yStart - 8, 'text-anchor': 'start', 'font-family': SANS, 'font-size': 10.2, 'font-weight': 700, fill: '#D9531E', text: '★ G1 PRE-W_O (2σ) RANKS #1 AT BOTH d512 AND d768' }, svg);
 
-        [0, 0.01, 0.02, 0.03, 0.04].forEach(tk => {
+        [0, 0.01, 0.02, 0.03, 0.04, 0.05].forEach(tk => {
           const xx = xL(tk);
           el('line', { x1: xx, y1: yStart, x2: xx, y2: yStart + GATED_POS.length * rowH, stroke: '#E8EAED' }, svg);
           el('text', { x: xx, y: yStart + GATED_POS.length * rowH + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, fill: '#5F6368', text: tk.toFixed(2) }, svg);
@@ -2398,7 +2412,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           el('text', { x: xL(Math.max(p.d512, p.d768)) + 6, y: y + 20, 'font-family': MONO, 'font-size': 9.8, 'font-weight': 700, fill: arrowCol, text: `${p.d768.toFixed(4)} (${diff > 0 ? '+' : ''}${diff.toFixed(4)})` }, g);
 
           const val = p[metric];
-          const rCol = p.grows ? '#D9531E' : '#2A9D8F';
+          const rCol = p.top ? '#D9531E' : '#2A9D8F';
           el('rect', { x: rx0, y: y + 8, width: Math.max(2, xR(val) - rx0), height: 14, rx: 3, fill: rCol }, g);
           el('text', { x: xR(val) + 6, y: y + 19, 'font-family': MONO, 'font-size': 10.5, 'font-weight': 600, fill: '#202124', text: mConf.fmt(val) }, g);
 
@@ -2406,27 +2420,27 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
           hit.addEventListener('mouseenter', () => rowGroups.forEach((rg, j) => rg.setAttribute('opacity', j === i ? 1 : 0.38)));
           hit.addEventListener('mouseleave', () => rowGroups.forEach(rg => rg.setAttribute('opacity', 1)));
           tip.bind(hit, () => `
-            <b style="color:${p.grows ? '#D9531E' : '#202124'};">${p.name} (${p.flop} block FLOPs)</b>
+            <b style="color:${p.top ? '#D9531E' : '#202124'};">${p.name} (${p.flop} block FLOPs)</b>
             <div class="nt-row"><span class="nt-k">Formula</span><span>${p.formula}</span></div>
             <div class="nt-row"><span class="nt-k">d512 &rarr; d768 &Delta; Loss</span><span>&minus;${p.d512.toFixed(4)} &rarr; &minus;${p.d768.toFixed(4)}</span></div>
-            <div class="nt-row"><span class="nt-k">Post-SDPA Sparsity</span><span>${p.sparsity}%</span></div>
+            <div class="nt-row"><span class="nt-k">Post-SDPA Sparsity</span><span>${p.sparsity.toFixed(2)}%</span></div>
             <div class="nt-row"><span class="nt-k">Token-0 Sink / Mean</span><span>${p.sink.toFixed(4)} / ${p.gmean.toFixed(3)}</span></div>
           `);
         });
-      } else {
+      } else if (tab === 'controls') {
         const W = 760, H = 310;
         const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
         const yStart = 42, rowH = 31;
-        const xMin = -0.032, xMax = 0.020;
+        const xMin = -0.056, xMax = 0.024;
         const bx0 = 175, bx1 = 678;
         const xOf = v => bx0 + ((v - xMin) / (xMax - xMin)) * (bx1 - bx0);
         const zeroX = xOf(0);
 
-        el('text', { x: 14, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Mechanism & Initialization Controls at d512 (Δ Loss vs Dense)' }, svg);
-        el('text', { x: xOf(-0.016), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: '← Better than Dense' }, svg);
-        el('text', { x: xOf(0.010), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D93025', text: 'Worse than Dense →' }, svg);
+        el('text', { x: 14, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Mechanism & Initialization Controls at d512 on MuonC (Δ Loss vs Dense)' }, svg);
+        el('text', { x: xOf(-0.028), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: '← Better than Dense' }, svg);
+        el('text', { x: xOf(0.012), y: 34, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D93025', text: 'Worse than Dense →' }, svg);
 
-        [-0.03, -0.02, -0.01, 0, 0.01, 0.015].forEach(tk => {
+        [-0.05, -0.04, -0.03, -0.02, -0.01, 0, 0.01, 0.02].forEach(tk => {
           const xx = xOf(tk);
           el('line', { x1: xx, y1: yStart, x2: xx, y2: yStart + GATED_CONTROLS.length * rowH, stroke: tk === 0 ? '#202124' : '#E8EAED', 'stroke-width': tk === 0 ? 1.4 : 1 }, svg);
           el('text', { x: xx, y: yStart + GATED_CONTROLS.length * rowH + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, fill: '#5F6368', text: (tk > 0 ? '+' : '') + tk.toFixed(2) }, svg);
@@ -2452,6 +2466,58 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
             <div class="nt-sub">${c.note}</div>
           `);
         });
+      } else {
+        const W = 760, H = 278;
+        const svg = el('svg', { viewBox: `0 0 ${W} ${H}` }, wrap);
+        const x0 = 64, x1 = 724, yTop = 52, yBot = 214;
+        const yMax = 0.0115;
+        const yOf = v => yBot - (v / yMax) * (yBot - yTop);
+
+        el('text', { x: x0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Dense HP Law Transfer vs Refitting on G1 (Fresh Paired Seeds 2–4)' }, svg);
+        el('rect', { x: x0, y: 28, width: 11, height: 8, rx: 2, fill: '#008171' }, svg);
+        el('text', { x: x0 + 15, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'd512 validation regret' }, svg);
+        el('rect', { x: x0 + 148, y: 28, width: 11, height: 8, rx: 2, fill: '#D9531E' }, svg);
+        el('text', { x: x0 + 163, y: 35, 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'd768 validation regret' }, svg);
+
+        [0, 0.0025, 0.005, 0.0075, 0.010].forEach(tk => {
+          const yy = yOf(tk);
+          const isGate = tk === 0.010;
+          el('line', { x1: x0, y1: yy, x2: x1, y2: yy, stroke: isGate ? '#EA4335' : '#E8EAED', 'stroke-width': isGate ? 1.3 : 1, 'stroke-dasharray': isGate ? '4 3' : '' }, svg);
+          el('text', { x: x0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10, fill: isGate ? '#D93025' : '#5F6368', text: tk.toFixed(4) }, svg);
+        });
+        el('text', { x: x0 + 6, y: yOf(0.010) - 6, 'font-family': SANS, 'font-size': 10.5, 'font-weight': 700, fill: '#D93025', text: '0.010 qualification gate (all 5 pass well below limit)' }, svg);
+
+        const gw = (x1 - x0) / GATED_TRANSFER.length;
+        GATED_TRANSFER.forEach((tr, i) => {
+          const cx = x0 + (i + 0.5) * gw;
+          if (tr.reuse) {
+            el('rect', { x: cx - 54, y: yOf(0.0052), width: 108, height: yBot - yOf(0.0052) + 34, rx: 7, fill: '#F0FAF8', stroke: '#A7E0D7' }, svg);
+            el('text', { x: cx, y: yOf(0.0052) + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.8, 'font-weight': 700, fill: '#00695C', text: '★ REUSED IN FIG 7' }, svg);
+          }
+          const bw = 30, gap = 8;
+          const xA = cx - bw - gap / 2;
+          const xB = cx + gap / 2;
+          const hA = Math.max(3, yBot - yOf(tr.d512));
+          const hB = Math.max(3, yBot - yOf(tr.d768));
+          const g = el('g', {}, svg);
+          el('rect', { x: xA, y: yBot - hA, width: bw, height: hA, rx: 3, fill: '#008171' }, g);
+          el('rect', { x: xB, y: yBot - hB, width: bw, height: hB, rx: 3, fill: '#D9531E' }, g);
+          el('text', { x: xA + bw / 2, y: yBot - hA - 5, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 9.5, 'font-weight': 700, fill: '#008171', text: tr.d512.toFixed(4).replace(/^0/, '') }, g);
+          el('text', { x: xB + bw / 2, y: yBot - hB - 5, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 9.5, 'font-weight': 700, fill: '#D9531E', text: tr.d768.toFixed(4).replace(/^0/, '') }, g);
+
+          const lines = tr.name.split('\n');
+          el('text', { x: cx, y: yBot + 15, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': tr.reuse ? 700 : 600, fill: '#202124', text: lines[0] }, g);
+          el('text', { x: cx, y: yBot + 28, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 10.5, fill: '#5F6368', text: lines[1] }, g);
+
+          const hit = el('rect', { x: cx - gw / 2 + 4, y: yTop, width: gw - 8, height: yBot - yTop + 34, fill: 'transparent' }, g);
+          tip.bind(hit, () => `
+            <b>${tr.short}</b>
+            <div class="nt-row"><span class="nt-k">d512 Regret</span><span>+${tr.d512.toFixed(5)}</span></div>
+            <div class="nt-row"><span class="nt-k">d768 Regret</span><span>+${tr.d768.toFixed(5)}</span></div>
+            <div class="nt-sub">${tr.note}</div>
+          `);
+        });
+        el('text', { x: (x0 + x1) / 2, y: H - 8, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, fill: '#5F6368', text: 'Direct dense MuonC transfer vs refitting both laws: −0.0010 (d512) and +0.0011 (d768), within seed noise' }, svg);
       }
     }
 
@@ -2489,22 +2555,22 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       el('text', { x: lx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: xMode === 'flops' ? 'Compute Scaling (Exact Gate FLOPs Charged)' : 'Parameter Scaling (Active Block Params)' }, svg);
 
       const xMin = xMode === 'flops' ? 9e16 : 15;
-      const xMax = xMode === 'flops' ? 5.5e19 : 660;
+      const xMax = xMode === 'flops' ? 2.6e20 : 1600;
       const xOf = v => lx0 + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * (lx1 - lx0);
-      const yMin = 2.78, yMax = 4.02;
+      const yMin = 2.52, yMax = 3.88;
       const yOf = v => lyBot - ((Math.log10(v) - Math.log10(yMin)) / (Math.log10(yMax) - Math.log10(yMin))) * (lyBot - lyTop);
 
-      el('rect', { x: lx0 + 8, y: lyBot - 48, width: 186, height: 40, rx: 6, fill: 'rgba(255,255,255,0.92)', stroke: '#E8EAED' }, svg);
-      el('circle', { cx: lx0 + 20, cy: lyBot - 34, r: 4, fill: '#365BBC' }, svg);
-      el('text', { x: lx0 + 30, y: lyBot - 30, 'font-family': SANS, 'font-size': 11.2, 'font-weight': 600, fill: '#365BBC', text: 'Dense (α = −0.0857)' }, svg);
+      el('rect', { x: lx0 + 8, y: lyBot - 48, width: 204, height: 40, rx: 6, fill: 'rgba(255,255,255,0.92)', stroke: '#E8EAED' }, svg);
+      el('circle', { cx: lx0 + 20, cy: lyBot - 34, r: 4, fill: '#008171' }, svg);
+      el('text', { x: lx0 + 30, y: lyBot - 30, 'font-family': SANS, 'font-size': 11.2, 'font-weight': 600, fill: '#008171', text: 'Dense MuonC (α = −0.0813)' }, svg);
       drawMarker(svg, 'diamond', lx0 + 20, lyBot - 17, 4.4, '#D9531E');
-      el('text', { x: lx0 + 30, y: lyBot - 13, 'font-family': SANS, 'font-size': 11.2, 'font-weight': 600, fill: '#D9531E', text: 'Gated G1 2σ (α = −0.0855)' }, svg);
+      el('text', { x: lx0 + 30, y: lyBot - 13, 'font-family': SANS, 'font-size': 11.2, 'font-weight': 600, fill: '#D9531E', text: 'Gated G1 2σ (α = −0.0819)' }, svg);
 
-      const px0 = xOf(xMode === 'flops' ? 1.9e19 : 350);
+      const px0 = xOf(xMode === 'flops' ? 2.2e19 : 420);
       el('rect', { x: px0, y: lyTop, width: lx1 - px0, height: lyBot - lyTop, fill: '#F3F6FB', rx: 4 }, svg);
-      el('text', { x: (px0 + lx1) / 2, y: lyTop + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.5, 'font-weight': 700, fill: '#0B57D0', text: 'd1536 PRED' }, svg);
+      el('text', { x: (px0 + lx1) / 2, y: lyTop + 13, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 9.5, 'font-weight': 700, fill: '#0B57D0', text: 'd2048 PRED (12.0×)' }, svg);
 
-      [2.8, 3.0, 3.2, 3.5, 3.9].forEach(tk => {
+      [2.6, 2.9, 3.2, 3.5, 3.8].forEach(tk => {
         const yy = yOf(tk);
         el('line', { x1: lx0, y1: yy, x2: lx1, y2: yy, stroke: '#E8EAED' }, svg);
         el('text', { x: lx0 - 8, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: tk.toFixed(1) }, svg);
@@ -2513,32 +2579,32 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       const dPts = GATED_LADDER.map(r => ({ x: xOf(xMode === 'flops' ? r.denseC : r.denseP), y: yOf(r.denseNLL), r }));
       const gPts = GATED_LADDER.map(r => ({ x: xOf(xMode === 'flops' ? r.gatedC : r.gatedP), y: yOf(r.gatedNLL), r }));
 
-      el('polyline', { points: dPts.slice(0, 4).map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#365BBC', 'stroke-width': 2.1 }, svg);
-      el('line', { x1: dPts[3].x, y1: dPts[3].y, x2: dPts[4].x, y2: dPts[4].y, stroke: '#365BBC', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, svg);
+      el('polyline', { points: dPts.slice(0, 4).map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#008171', 'stroke-width': 2.1 }, svg);
+      el('line', { x1: dPts[3].x, y1: dPts[3].y, x2: dPts[4].x, y2: dPts[4].y, stroke: '#008171', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, svg);
       el('polyline', { points: gPts.slice(0, 4).map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#D9531E', 'stroke-width': 2.3 }, svg);
       el('line', { x1: gPts[3].x, y1: gPts[3].y, x2: gPts[4].x, y2: gPts[4].y, stroke: '#D9531E', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }, svg);
 
       GATED_LADDER.forEach((rg, i) => {
         const dp = dPts[i], gp = gPts[i];
         const isPred = rg.role === 'pred';
-        drawMarker(svg, 'circle', dp.x, dp.y, 4.3, isPred ? '#fff' : '#365BBC', '#365BBC', 1.7);
+        drawMarker(svg, 'circle', dp.x, dp.y, 4.3, isPred ? '#fff' : '#008171', '#008171', 1.7);
         drawMarker(svg, 'diamond', gp.x, gp.y, 4.8, isPred ? '#fff' : '#D9531E', '#D9531E', 1.8);
         el('text', { x: gp.x, y: lyBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': isPred ? 700 : 500, fill: '#5F6368', text: rg.name }, svg);
 
         const hit = el('circle', { cx: gp.x, cy: gp.y, r: 12, fill: 'transparent' }, svg);
         tip.bind(hit, () => `
-          <b style="color:#D9531E;">${rg.name} ${isPred ? '(Frozen Prediction)' : '(Seeds 10–12)'}</b>
+          <b style="color:#D9531E;">${rg.name} ${isPred ? '(Frozen Projection)' : '(Seeds 10–12)'}</b>
           <div class="nt-row"><span class="nt-k">Gated G1 (2σ)</span><span>${rg.gatedNLL.toFixed(4)}${rg.sd ? ' &plusmn; ' + rg.sd.toFixed(4) : ''}</span></div>
-          <div class="nt-row"><span class="nt-k">Dense Baseline</span><span>${rg.denseNLL.toFixed(4)}${rg.denseObs ? ' (obs ' + rg.denseObs + ')' : ''}</span></div>
+          <div class="nt-row"><span class="nt-k">Dense MuonC</span><span>${rg.denseNLL.toFixed(4)}</span></div>
           <div class="nt-row"><span class="nt-k">Raw / Iso-FLOP &Delta;</span><span>${rg.rawD.toFixed(4)} / ${rg.isoD.toFixed(4)}</span></div>
-          <div class="nt-row"><span class="nt-k">Net FLOP Savings</span><span>${rg.eg}% (${rg.mult}&times;) after ${rg.flopDelta}</span></div>
+          <div class="nt-row"><span class="nt-k">Est. Net FLOP Savings</span><span>${rg.eg.toFixed(1)}% (${rg.mult.toFixed(2)}&times;) after ${rg.flopDelta}</span></div>
         `);
       });
       el('text', { x: (lx0 + lx1) / 2, y: lyBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: xMode === 'flops' ? 'Training FLOPs (log scale)' : 'Active Block Parameters (M, log scale)' }, svg);
 
       const rx0 = 468, rx1 = 742, ryTop = 36, ryBot = 248;
       if (rMode === 'eg') {
-        el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Net Matched-Loss FLOP Savings (%)' }, svg);
+        el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Est. Net Matched-Loss FLOP Savings (%)' }, svg);
         const yMaxR = 20;
         const yOfR = v => ryBot - (v / yMaxR) * (ryBot - ryTop);
         [0, 5, 10, 15, 20].forEach(tk => {
@@ -2558,22 +2624,22 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
             stroke: '#D9531E', 'stroke-width': isPred ? 1.8 : 0, 'stroke-dasharray': isPred ? '4 3' : ''
           }, svg);
           el('text', { x: cx, y: top - 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10.5, 'font-weight': 700, fill: '#D9531E', text: rg.eg.toFixed(1) + '%' }, svg);
-          el('text', { x: cx, y: top - 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 9.5, fill: '#5F6368', text: `(${rg.mult}×)` }, svg);
-          el('text', { x: cx, y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': isPred ? 700 : 500, fill: '#5F6368', text: isPred ? 'd1536*' : rg.name }, svg);
+          el('text', { x: cx, y: top - 4, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 9.5, fill: '#5F6368', text: `(${rg.mult.toFixed(2)}×)` }, svg);
+          el('text', { x: cx, y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11, 'font-weight': isPred ? 700 : 500, fill: '#5F6368', text: isPred ? 'd2048*' : rg.name }, svg);
 
           tip.bind(bar, () => `
             <b style="color:#D9531E;">${rg.name} Net Compute Gain</b>
-            <div class="nt-row"><span class="nt-k">FLOPs Saved</span><span>${rg.eg}% (${rg.mult}&times; multiplier)</span></div>
+            <div class="nt-row"><span class="nt-k">FLOPs Saved</span><span>${rg.eg.toFixed(1)}% (${rg.mult.toFixed(2)}&times; multiplier)</span></div>
             <div class="nt-row"><span class="nt-k">Gate Overhead</span><span>${rg.flopDelta} FLOPs already deducted</span></div>
             <div class="nt-row"><span class="nt-k">Iso-FLOP &Delta; Loss</span><span>${rg.isoD.toFixed(4)}</span></div>
           `);
         });
-        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Consistent 12.6%–15.7% net FLOP reduction' }, svg);
+        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Grows from 9.6% to 12.5% across d512–d1280 (14.2%* at d2048)' }, svg);
       } else {
         el('text', { x: rx0, y: 18, 'font-family': SANS, 'font-size': 13.5, 'font-weight': 700, fill: '#202124', text: 'Learned Sparsity Rises with Scale (%)' }, svg);
-        const yMaxR = 60;
+        const yMaxR = 12;
         const yOfR = v => ryBot - (v / yMaxR) * (ryBot - ryTop);
-        [0, 15, 30, 45, 60].forEach(tk => {
+        [0, 3, 6, 9, 12].forEach(tk => {
           const yy = yOfR(tk);
           el('line', { x1: rx0, y1: yy, x2: rx1, y2: yy, stroke: '#E8EAED' }, svg);
           el('text', { x: rx0 - 7, y: yy + 4, 'text-anchor': 'end', 'font-family': MONO, 'font-size': 10.5, fill: '#5F6368', text: tk + '%' }, svg);
@@ -2584,24 +2650,24 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
         const ptsS = fit4.map((r, i) => ({ x: xOf4(i), y: yOfR(r.postSparsity), v: r.postSparsity, r }));
         el('polyline', { points: ptsG.map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#D9531E', 'stroke-width': 2.4 }, svg);
         el('polyline', { points: ptsS.map(p => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#008171', 'stroke-width': 2.4 }, svg);
-        el('text', { x: ptsG[3].x - 2, y: ptsG[3].y - 12, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D9531E', text: 'Gate < 0.1' }, svg);
-        el('text', { x: ptsS[3].x - 2, y: ptsS[3].y - 12, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: 'Post-SDPA |y| < 1e-2' }, svg);
+        el('text', { x: ptsG[3].x - 2, y: ptsG[3].y - 22, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#D9531E', text: 'Gate < 0.1' }, svg);
+        el('text', { x: ptsS[3].x - 2, y: ptsS[3].y + 28, 'text-anchor': 'end', 'font-family': SANS, 'font-size': 11, 'font-weight': 700, fill: '#008171', text: 'Post-SDPA |y| < 1e-2' }, svg);
 
         fit4.forEach((rg, i) => {
           el('text', { x: xOf4(i), y: ryBot + 17, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: rg.name }, svg);
           drawMarker(svg, 'circle', ptsG[i].x, ptsG[i].y, 4.5, '#D9531E');
           drawMarker(svg, 'square', ptsS[i].x, ptsS[i].y, 4.2, '#008171');
-          el('text', { x: ptsG[i].x, y: ptsG[i].y + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, 'font-weight': 600, fill: '#D9531E', text: rg.gateLt01 + '%' }, svg);
-          el('text', { x: ptsS[i].x, y: ptsS[i].y + 16, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, 'font-weight': 600, fill: '#008171', text: rg.postSparsity + '%' }, svg);
+          el('text', { x: ptsG[i].x, y: ptsG[i].y - 9, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, 'font-weight': 600, fill: '#D9531E', text: rg.gateLt01.toFixed(1) + '%' }, svg);
+          el('text', { x: ptsS[i].x, y: ptsS[i].y + 15, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': 10, 'font-weight': 600, fill: '#008171', text: rg.postSparsity.toFixed(1) + '%' }, svg);
           const hit = el('circle', { cx: ptsG[i].x, cy: ptsG[i].y, r: 14, fill: 'transparent' }, svg);
           tip.bind(hit, () => `
-            <b>${rg.name} Learned Sparsity</b>
-            <div class="nt-row"><span class="nt-k">Gate &lt; 0.1</span><span>${rg.gateLt01}%</span></div>
-            <div class="nt-row"><span class="nt-k">Post-SDPA |y| &lt; 1e-2</span><span>${rg.postSparsity}%</span></div>
-            <div class="nt-sub">Larger models gate away even more redundant attention channels.</div>
+            <b>${rg.name} Learned Sparsity (MuonC)</b>
+            <div class="nt-row"><span class="nt-k">Gate &lt; 0.1</span><span>${rg.gateLt01.toFixed(2)}%</span></div>
+            <div class="nt-row"><span class="nt-k">Post-SDPA |y| &lt; 1e-2</span><span>${rg.postSparsity.toFixed(2)}%</span></div>
+            <div class="nt-sub">Larger MuonC models gate away more redundant attention channels.</div>
           `);
         });
-        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Dense post-SDPA sparsity stays flat at 3.6%' }, svg);
+        el('text', { x: (rx0 + rx1) / 2, y: ryBot + 36, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': 11.5, fill: '#5F6368', text: 'Dense MuonC post-SDPA sparsity is 1.9% at d768' }, svg);
       }
     }
 
