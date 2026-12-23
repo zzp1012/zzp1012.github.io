@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research</title>
+<title>nanoLadder: A nanoGPT-style Scaling Ladder for Academic Research</title>
 <meta name="description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
 <link rel="icon" type="image/png" href="../images/sjtulogored.png">
 <link rel="canonical" href="https://zzp1012.github.io/blogs/nanoladder.html">
 <meta name="author" content="Zhanpeng Zhou, Yufei Gu">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Zhanpeng Zhou">
-<meta property="og:title" content="NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research">
+<meta property="og:title" content="nanoLadder: A nanoGPT-style Scaling Ladder for Academic Research">
 <meta property="og:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
 <meta property="og:url" content="https://zzp1012.github.io/blogs/nanoladder.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:creator" content="@zhanpeng_zhou">
-<meta name="twitter:title" content="NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research">
+<meta name="twitter:title" content="nanoLadder: A nanoGPT-style Scaling Ladder for Academic Research">
 <meta name="twitter:description" content="One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9x larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -756,12 +756,12 @@ input[type="range"] {
     <span>&rsaquo;</span>
     <a href="../#blogs">Blogs</a>
     <span>&rsaquo;</span>
-    <span>NanoLadder</span>
+    <span>nanoLadder</span>
   </div>
   <div class="ar-eyebrow">
     <span>December 20, 2026</span>
   </div>
-  <h1>NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research</h1>
+  <h1>nanoLadder: A nanoGPT-style Scaling Ladder for Academic Research</h1>
   <p class="ar-standfirst">One 404-line nanoGPT trainer, four fitting widths, and an unseen 11.9&times; larger holdout. The ladder shows how academic ideas scale into industrial recipes through case studies like MuonC weight decay and Gated Attention.</p>
   <div class="ar-meta-row">
     <div class="ar-authors">
@@ -806,13 +806,13 @@ input[type="range"] {
     <li>
       <div>
         <a href="#muonc">Reproduces frontier optimizer scaling on a single node</a>
-        <span>On matched compute up to d2048 (20.1B tokens), NanoLadder produces the weight-decay ranking MuonC &gt; MuonW &gt; Muon (&minus;0.0325 loss / 1.33&times; compute over Muon; &minus;0.0092 / 1.08&times; over MuonW), aligning with open technical reports from Moonshot AI (Moonlight, Kimi K2), Thinking Machines Lab (Inkling), and Stanford Marin.</span>
+        <span>On matched compute up to d2048 (20.1B tokens), nanoLadder produces the weight-decay ranking MuonC &gt; MuonW &gt; Muon (&minus;0.0325 loss / 1.33&times; compute over Muon; &minus;0.0092 / 1.08&times; over MuonW), aligning with open technical reports from Moonshot AI (Moonlight, Kimi K2), Thinking Machines Lab (Inkling), and Stanford Marin.</span>
       </div>
     </li>
     <li>
       <div>
         <a href="#gated">Reproduces frontier architecture scaling on the same MuonC ladder</a>
-        <span>Built on the MuonC ladder, NanoLadder reproduces the core results of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) ranks first across placements and saves 9.6%&ndash;12.5% net FLOPs across d512&ndash;d1280.</span>
+        <span>Built on the MuonC ladder, nanoLadder reproduces the core results of <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">Gated Attention</a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>): G1 Pre-W<sub>O</sub> (2&sigma;) ranks first across placements and saves 9.6%&ndash;12.5% net FLOPs across d512&ndash;d1280.</span>
       </div>
     </li>
     <li>
@@ -831,13 +831,13 @@ input[type="range"] {
   <h2>1. Motivation</h2>
   <p>Academia produces good ideas, but single-scale wins often fade at scale. Frontier labs need reliable scaling curves, yet industrial frameworks like <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener">Megatron-LM</a> are too heavy for quick hacking.</p>
   <p>Open scaling efforts like Stanford's <a href="https://marin.community/" target="_blank" rel="noopener">Marin</a> proved the value of a <em>scaling ladder</em>: test ideas across small rungs, fit a scaling law, and check extrapolation before a flagship run. However, Marin depends on a large JAX/Levanter and cluster stack that raises the barrier for small teams.</p>
-  <p><strong>NanoLadder</strong> brings the scaling discipline to <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>. Training stays in one readable PyTorch file with only PyTorch and NumPy as dependencies. It is easy to hack in an afternoon, yet rigorous enough for scaling results.</p>
+  <p><strong>nanoLadder</strong> brings the scaling discipline to <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>. Training stays in one readable PyTorch file with only PyTorch and NumPy as dependencies. It is easy to hack in an afternoon, yet rigorous enough for scaling results.</p>
 
   <!-- INTERACTIVE FIGURE 1 -->
   <figure class="poster" id="fig-ladder">
     <div class="fig-card">
       <div class="fig-head">
-        <div class="fig-title">NanoLadder Five-Rung Overview</div>
+        <div class="fig-title">nanoLadder Five-Rung Overview</div>
         <div class="fig-controls">
           <div class="seg" id="fig1-mode">
             <button type="button" class="on" data-mode="flops">Compute (FLOPs)</button>
@@ -1045,7 +1045,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 
   <p><strong>Why MuonW &gt; Muon:</strong> Orthogonalized updates maintain unit spectral scale even as gradients shrink. Without decay, weight norms drift upward over long runs; decoupled decay (0.1) bounds weights and steepens the scaling slope from &minus;0.07895 to &minus;0.08114.</p>
   <p><strong>Why MuonC &gt; MuonW:</strong> Under constant decoupled decay, decaying the learning rate near the end of training breaks the steady-state balance with RMSNorm and drives late-stage gradient spikes (<a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">Defazio, 2025</a>). Coupling decay to <span class="math">&eta;<sub>t</sub><sup>2</sup> / &eta;<sub>max</sub></span> preserves equilibrium, allowing <strong>4&times; stronger peak decay</strong> (0.4) early while relaxing <strong>20&times; more gently</strong> at the 5% LR floor.</p>
-  <p>Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> (16B MoE, 5.7T tokens) and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a> (1T MoE, 15.5T tokens) showed that decoupled weight decay (0.1) is essential for scaling Muon. More recently, Thinking Machines Lab's 975B <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">Inkling</a> (45T tokens) coupled weight decay to <span class="math">&eta;<sub>t</sub><sup>2</sup></span> in its hybrid Muon/Adam stack, and Stanford's <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">Marin</a> adopted MuonC in its scaling suite. NanoLadder reproduces the same ranking on a single node.</p>
+  <p>Moonshot AI's <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">Moonlight</a> (16B MoE, 5.7T tokens) and <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">Kimi K2</a> (1T MoE, 15.5T tokens) showed that decoupled weight decay (0.1) is essential for scaling Muon. More recently, Thinking Machines Lab's 975B <a href="https://thinkingmachines.ai/" target="_blank" rel="noopener">Inkling</a> (45T tokens) coupled weight decay to <span class="math">&eta;<sub>t</sub><sup>2</sup></span> in its hybrid Muon/Adam stack, and Stanford's <a href="https://github.com/marin-community/marin" target="_blank" rel="noopener">Marin</a> adopted MuonC in its scaling suite. nanoLadder reproduces the same ranking on a single node.</p>
 
   <!-- INTERACTIVE FIGURE 5 -->
   <figure class="poster" id="fig-muonc-mech">
@@ -1106,7 +1106,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
       </tbody>
     </table>
   </div>
-  <p style="font-size:13.5px;color:var(--ink-3);margin-top:-16px;">*All three holdouts passed NanoLadder's 0.05 prediction-error limit. MuonC's 0.01016 error sat just 0.00016 above a tighter 0.01 target and was accepted after review.</p>
+  <p style="font-size:13.5px;color:var(--ink-3);margin-top:-16px;">*All three holdouts passed nanoLadder's 0.05 prediction-error limit. MuonC's 0.01016 error sat just 0.00016 above a tighter 0.01 target and was accepted after review.</p>
 </section>
 
 <!-- ==================== SECTION 4: CASE STUDY II ==================== -->
@@ -1173,14 +1173,14 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 5: MINIMAL COMPUTE COST ==================== -->
 <section id="cost">
   <h2>5. Minimal Compute Cost</h2>
-  <p>NanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which identified G1 as the top gate placement in Case Study II.</p>
+  <p>nanoLadder keeps scaling validation cheap. Assuming zero architecture overhead, a full 4-rung scaling curve (d512 to d1280, 104&times; compute) takes just <strong>23.4 H200 GPU-hours</strong> for one seed. Even a 2-rung screen across d512 and d768 costs only <strong>1.8 GPU-hours</strong>, which identified G1 as the top gate placement in Case Study II.</p>
   <p>This minimal cost lets AI research agents iterate over new architectures quickly. With a 404-line <code>train.py</code> and fixed rung configs, an agent on one 8-GPU node can screen dozens of designs per day at d512 and d768, run a 3-hour 4-rung curve on winners, and reserve the d2048 holdout (138.7 GPU-hours per seed) for final candidates. Hyperparameter re-calibration at d512 and d768 is needed only when a design shifts optimal learning rates or batch sizes.</p>
 </section>
 
 <!-- ==================== SECTION 6: ACKNOWLEDGEMENTS ==================== -->
 <section id="acknowledgements">
   <h2>6. Acknowledgements</h2>
-  <p><strong>AI Research Agents:</strong> NanoLadder is compact by design so both humans and autonomous research agents can drive it; calibration audits, orchestration, and ladder engineering were built alongside Codex and Grok Build.</p>
+  <p><strong>AI Research Agents:</strong> nanoLadder is compact by design so both humans and autonomous research agents can drive it; calibration audits, orchestration, and ladder engineering were built alongside Codex and Grok Build.</p>
   <p><strong>Open-Source Foundations:</strong> Thank you to Andrej Karpathy (<a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a>), Stanford CRFM &amp; Open Athena (<a href="https://marin.community/" target="_blank" rel="noopener">Marin</a>), Keller Jordan (<a href="https://kellerjordan.github.io/posts/muon/" target="_blank" rel="noopener">Muon</a> &amp; <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a>), Moonshot AI (<em>Moonlight</em> &amp; <em>Kimi K2</em>), Aaron Defazio (<em>Corrected Weight Decay / AdamC</em>), Thinking Machines Lab (<em>Inkling</em>), and the Qwen Team (<em>Gated Attention</em>).</p>
 </section>
 
@@ -1188,7 +1188,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <section id="refs">
   <h2>References</h2>
   <ol class="refs-list">
-    <li>Zhou, Z. (2026). <em>Nano Scaling Ladder (NanoLadder)</em>. <a href="https://github.com/zzp1012/nanoladder" target="_blank" rel="noopener">github.com/zzp1012/nanoladder</a>.</li>
+    <li>Zhou, Z. (2026). <em>Nano Scaling Ladder (nanoLadder)</em>. <a href="https://github.com/zzp1012/nanoladder" target="_blank" rel="noopener">github.com/zzp1012/nanoladder</a>.</li>
     <li>Liu, J., Su, J., et al. / Moonshot AI (2025). <em>Muon is Scalable for LLM Training</em> (Moonlight). <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">arXiv:2502.16982</a>.</li>
     <li>Kimi Team / Moonshot AI (2025). <em>Kimi K2: Open Agentic Intelligence</em>. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">arXiv:2507.20534</a>.</li>
     <li>Defazio, A. (2025). <em>Why Gradients Rapidly Increase Near the End of Training</em> (AdamC / Corrected Weight Decay). <a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">arXiv:2506.02285</a>.</li>
@@ -1203,7 +1203,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
   <div class="code-wrap">
     <button class="copy-btn" type="button" data-copy="bibtex-block">Copy</button>
     <pre id="bibtex-block"><code>@misc{zhou2026nanoladder,
-  title  = {NanoLadder: A NanoGPT-style Scaling Ladder for Academic Research},
+  title  = {nanoLadder: A nanoGPT-style Scaling Ladder for Academic Research},
   author = {Zhou, Zhanpeng and Gu, Yufei},
   year   = {2026},
   url    = {https://github.com/zzp1012/nanoladder}
@@ -1212,7 +1212,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 </section>
 
 <footer class="ar-footer">
-  <span>NanoLadder &middot; MIT License &middot; 2026</span>
+  <span>nanoLadder &middot; MIT License &middot; 2026</span>
   <span>Hover any chart point to inspect; click to lock tooltip.</span>
 </footer>
 
