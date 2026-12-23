@@ -772,9 +772,9 @@ input[type="range"] {
       <span>Zhanpeng Zhou &amp; Yufei Gu</span>
     </div>
     <div class="ar-links">
-      <a class="ar-link-pill" href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">
+      <a class="ar-link-pill" href="https://github.com/zzp1012/nanoladder" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        Release (codex/ladder-release)
+        GitHub (zzp1012/nanoladder)
       </a>
     </div>
   </div>
@@ -858,7 +858,7 @@ input[type="range"] {
   <h2>2. Setup</h2>
 
   <h3 id="usage">2.1 Usage</h3>
-  <p>The <a href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">release branch</a> keeps the whole pipeline compact: <code>train.py</code> (404 lines), <code>scripts/ladder.py</code> (117 lines), five JSON rung configs, and <code>research/fit_loss.py</code> (67 lines).</p>
+  <p>The <a href="https://github.com/zzp1012/nanoladder" target="_blank" rel="noopener">repository</a> keeps the whole pipeline compact: <code>train.py</code> (404 lines), <code>scripts/ladder.py</code> (117 lines), five JSON rung configs, and <code>research/fit_loss.py</code> (67 lines).</p>
   <ul>
     <li><strong>Architecture &amp; data:</strong> Pre-RMSNorm GPT scaled by hidden width <span class="math">d</span> (d512 to d2048), with RoPE, QK-Norm, ReLU&sup2; MLP, untied head (head dimension 128), and 4,096-token sequences on <a href="https://huggingface.co/datasets/kjj0/fineweb100B-gpt2" target="_blank" rel="noopener">FineWeb100B</a> with zero token repetition.</li>
     <li><strong>Separate seeds for tuning and testing:</strong> We use seeds 0&ndash;1 to tune hyperparameters, seeds 2&ndash;4 to verify the fitted laws, and reserved seeds 10&ndash;12 only for final reporting on a separate validation split (offset 50M).</li>
@@ -1112,7 +1112,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <!-- ==================== SECTION 4: CASE STUDY II ==================== -->
 <section id="gated">
   <h2>4. Case Study II: Gated Attention</h2>
-  <p>We also evaluated <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>) directly on the <a href="https://github.com/zzp1012/nanoladder/tree/codex/muonc-gated-attention" target="_blank" rel="noopener"><strong>MuonC ladder</strong></a> across 310 position and mechanism runs, 120 hyperparameter-transfer tests, and 12 matched reporting runs (d512&ndash;d1280).</p>
+  <p>We also evaluated <a href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener"><em>Gated Attention for Large Language Models</em></a> (adopted in <a href="https://qwen.ai/blog?id=qwen3-next" target="_blank" rel="noopener">Qwen3-Next</a>) directly on the <strong>MuonC</strong> ladder across 310 position and mechanism runs, 120 hyperparameter-transfer tests, and 12 matched reporting runs (d512&ndash;d1280).</p>
 
   <ul>
     <li><strong>G1 Pre-W<sub>O</sub> (2&sigma;) ranks #1:</strong> Gating the SDPA output before <span class="math">W<sub>O</sub></span> (<span class="math">Y &middot; 2&sigma;(XW<sub>g</sub>)</span>) gives the largest loss reduction at both d512 (&minus;0.0438) and d768 (&minus;0.0404), ahead of every other placement including 3&times;-cost Q+K+V (&minus;0.0345 / &minus;0.0334).</li>
@@ -1188,7 +1188,7 @@ python -m research.fit_loss --runs runs/full --recipe muonc</code></pre>
 <section id="refs">
   <h2>References</h2>
   <ol class="refs-list">
-    <li>Zhou, Z. (2026). <em>Nano Scaling Ladder (NanoLadder)</em>. <a href="https://github.com/zzp1012/nanoladder/tree/codex/ladder-release" target="_blank" rel="noopener">github.com/zzp1012/nanoladder</a>.</li>
+    <li>Zhou, Z. (2026). <em>Nano Scaling Ladder (NanoLadder)</em>. <a href="https://github.com/zzp1012/nanoladder" target="_blank" rel="noopener">github.com/zzp1012/nanoladder</a>.</li>
     <li>Liu, J., Su, J., et al. / Moonshot AI (2025). <em>Muon is Scalable for LLM Training</em> (Moonlight). <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener">arXiv:2502.16982</a>.</li>
     <li>Kimi Team / Moonshot AI (2025). <em>Kimi K2: Open Agentic Intelligence</em>. <a href="https://arxiv.org/abs/2507.20534" target="_blank" rel="noopener">arXiv:2507.20534</a>.</li>
     <li>Defazio, A. (2025). <em>Why Gradients Rapidly Increase Near the End of Training</em> (AdamC / Corrected Weight Decay). <a href="https://arxiv.org/abs/2506.02285" target="_blank" rel="noopener">arXiv:2506.02285</a>.</li>
